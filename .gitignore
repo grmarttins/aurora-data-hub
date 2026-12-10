@@ -1,0 +1,26 @@
+# Dados gerados (recriar com: python scripts/gerar_dados.py)
+data/raw/
+
+# Power BI (PBIP): cache e configurações locais
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Segredos e credenciais
+.env
+.env.*
+!.env.example
+credentials*.json
+token*.json
+client_secret*.json
+local.settings.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/

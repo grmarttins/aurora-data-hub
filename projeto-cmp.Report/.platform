@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "projeto-cmp"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6be15ca2-5cc8-4721-9041-315d12c7d696"
+  }
+}
