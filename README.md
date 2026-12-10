@@ -21,7 +21,7 @@ O gerente recebe, todo mês, planilhas de Vendas, Financeiro, RH, Logística e M
 
 | # | Etapa | Tecnologia |
 |---|---|---|
-| 1 | Setores (remetentes) | Planilhas `.xlsx` enviadas por Outlook |
+| 1 | Setores (remetentes) | Planilhas `.xlsx` enviadas por e-mail (Gmail) para o Outlook do gerente |
 | 2 | Ingestão + Agente de IA | Azure Logic Apps, Azure AI Foundry (GPT) |
 | 3 | Lakehouse (Medalhão) | Microsoft Fabric: OneLake, Notebooks PySpark, Data Pipeline, Warehouse |
 | 4 | Consumo | Modelo semântico (Direct Lake), Power BI, Fabric App, Data Agent |
@@ -80,34 +80,35 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 Pré-requisitos: Python 3.12+.
 
 ```bash
-pip install pandas openpyxl faker msal requests python-dotenv
+pip install pandas openpyxl faker python-dotenv google-api-python-client google-auth-oauthlib
 python scripts/gerar_dados.py
 ```
 
 As planilhas são criadas em `data/raw/`.
 
-### Envio por e-mail (teste)
+### Envio por e-mail (simulação dos setores)
 
-Cinco contas Outlook fazem o papel dos setores e enviam para a caixa do gerente pela Microsoft Graph API.
+Uma conta Gmail faz o papel dos cinco setores, diferenciados pelo nome de exibição e pelo assunto, e envia para a caixa Outlook do gerente pela **Gmail API** (OAuth 2.0, escopo `gmail.send`). Em produção, cada setor usaria o próprio e-mail corporativo.
 
-1. No portal do Azure, crie um *app registration*:
-   - tipo de conta: contas pessoais Microsoft;
-   - plataforma: cliente móvel e desktop, com o redirecionamento `http://localhost`;
-   - permissão delegada: Microsoft Graph `Mail.Send` (sem segredo do cliente).
-2. Copie `.env.example` para `.env` e preencha os valores.
-3. Rode o teste e, no navegador, entre com a conta do setor:
+1. No [Google Cloud Console](https://console.cloud.google.com/):
+   - crie um projeto e ative a **Gmail API**;
+   - configure a tela de consentimento OAuth como **Externo**, em modo de teste, e adicione a conta remetente como usuário de teste;
+   - crie uma credencial **ID do cliente OAuth** do tipo **App para computador** e baixe o JSON como `client_secret.json` na raiz do projeto.
+2. Copie `.env.example` para `.env` e preencha `GMAIL_REMETENTE` e `EMAIL_GERENTE`.
+3. Simule e depois envie. Na primeira vez, o navegador abre para autorizar:
 
 ```bash
-python scripts/enviar_emails.py --setor vendas
+python scripts/enviar_emails.py --setor vendas --mes 2026-01
+python scripts/enviar_emails.py --setor vendas --mes 2026-01 --enviar
 ```
 
-Por enquanto o script envia um e-mail sem anexo. O login de cada setor fica em `token_<setor>.json`, ignorado pelo Git.
+Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_gmail.json`; `client_secret.json` e o token são ignorados pelo Git. Em modo de teste, o Google expira o login a cada 7 dias, e o script pede autorização de novo.
 
 ## Roadmap
 
 - [x] Definir tema e arquitetura
 - [x] Gerar dados sintéticos
-- [ ] Simular o envio por Outlook (`scripts/enviar_emails.py`)
+- [ ] Simular o envio por e-mail (`scripts/enviar_emails.py`)
 - [ ] Criar workspace e Lakehouse no Fabric (trial)
 - [ ] Camada Bronze: carga dos arquivos
 - [ ] Camada Silver: limpeza e padronização (PySpark)
@@ -122,6 +123,7 @@ Por enquanto o script envia um e-mail sem anexo. O login de cada setor fica em `
 
 - **Dados sintéticos:** nenhuma informação real é usada.
 - **Custo:** o trial de 60 dias do Fabric e o crédito de estudante Azure cobrem a construção. Depois, a capacidade F2 deve ser pausada quando não estiver em uso.
+- **Remetente em Gmail:** o envio automatizado a partir de uma conta Outlook.com nova foi bloqueado pelo antispam da Microsoft, então o simulador passou a usar Gmail. O SMTP do Gmail recusou logins vindos da rede local, então o envio usa a Gmail API (HTTPS + OAuth), que também dispensa senhas no `.env`. A ingestão continua no Outlook do gerente.
 - **Plano B de ingestão:** se o conector Outlook.com do Logic Apps não atender, usar Azure Function (Python) com a Microsoft Graph API.
 
 ## Autor
