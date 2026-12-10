@@ -68,6 +68,8 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 ├── scripts/
 │   ├── gerar_dados.py         # gerador de dados sintéticos
 │   └── enviar_emails.py       # envio simulado pelos setores
+├── notebooks/
+│   └── 01_bronze_ingestao.ipynb  # xlsx -> tabelas Delta bronze.* (Fabric)
 ├── docs/                      # diagramas e documentação
 ├── projeto-cmp.pbip           # projeto Power BI (formato PBIP)
 ├── projeto-cmp.SemanticModel/
@@ -108,9 +110,10 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 
 - [x] Definir tema e arquitetura
 - [x] Gerar dados sintéticos
-- [ ] Simular o envio por e-mail (`scripts/enviar_emails.py`)
-- [ ] Criar workspace e Lakehouse no Fabric (trial)
-- [ ] Camada Bronze: carga dos arquivos
+- [x] Simular o envio por e-mail (`scripts/enviar_emails.py`)
+- [x] Criar workspace e Lakehouse no Fabric (trial)
+- [x] Camada Bronze: notebook de carga incremental (`notebooks/01_bronze_ingestao.ipynb`)
+- [ ] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake
 - [ ] Camada Silver: limpeza e padronização (PySpark)
 - [ ] Camada Gold: modelo dimensional (star schema)
 - [ ] Modelo semântico + relatório Power BI
