@@ -69,8 +69,11 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 │   ├── gerar_dados.py         # gerador de dados sintéticos
 │   └── enviar_emails.py       # envio simulado pelos setores
 ├── notebooks/
-│   └── 01_bronze_ingestao.ipynb  # xlsx -> tabelas Delta bronze.* (Fabric)
+│   ├── 01_bronze_ingestao.ipynb     # xlsx -> tabelas Delta bronze.* (Fabric)
+│   └── 02_silver_transformacao.ipynb # limpeza, tipagem e deduplicação -> silver.*
+├── sql/gold/                  # star schema no Warehouse (T-SQL)
 ├── docs/                      # diagramas e documentação
+│   └── ingestao-email.md      # passo a passo da ingestão automática
 ├── projeto-cmp.pbip           # projeto Power BI (formato PBIP)
 ├── projeto-cmp.SemanticModel/
 ├── projeto-cmp.Report/
@@ -113,9 +116,10 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Simular o envio por e-mail (`scripts/enviar_emails.py`)
 - [x] Criar workspace e Lakehouse no Fabric (trial)
 - [x] Camada Bronze: notebook de carga incremental (`notebooks/01_bronze_ingestao.ipynb`)
-- [ ] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake
-- [ ] Camada Silver: limpeza e padronização (PySpark)
-- [ ] Camada Gold: modelo dimensional (star schema)
+- [x] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake (`docs/ingestao-email.md`)
+- [x] Camada Silver: limpeza e padronização (`notebooks/02_silver_transformacao.ipynb`)
+- [x] Camada Gold: star schema no Warehouse (`sql/gold/`)
+- [ ] Data Pipeline: orquestração e agendamento
 - [ ] Modelo semântico + relatório Power BI
 - [ ] Fabric App e Data Agent
 - [ ] Logic Apps + agente de IA de validação
