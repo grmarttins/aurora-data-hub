@@ -1,0 +1,5 @@
+# Pastas que o Power BI Desktop edita ficam sempre em LF no repositorio
+# (o Desktop no Windows regrava com CRLF). Os demais itens do Fabric nao sao alterados.
+fabric/rel_aurora.Report/** text eol=lf
+fabric/sm_aurora.SemanticModel/** text eol=lf
+*.pbip text eol=lf
