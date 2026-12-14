@@ -1,0 +1,160 @@
+table fato_rh
+	lineageTag: cbe3562e-6a16-4d17-9753-eecc03301448
+	sourceLineageTag: [gold].[fato_rh]
+
+	column data_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1951f483-628e-465f-960f-b6e00927aea3
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ad39636-29f6-4d51-83a6-30532118adc8
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column matricula
+		dataType: string
+		lineageTag: 56671d69-1a0c-46ad-9c92-ead4c4e9c498
+		sourceLineageTag: matricula
+		summarizeBy: none
+		sourceColumn: matricula
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome
+		dataType: string
+		lineageTag: 90ca4c4c-3406-49a1-a3d3-49430cff748e
+		sourceLineageTag: nome
+		summarizeBy: none
+		sourceColumn: nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column cargo
+		dataType: string
+		lineageTag: 2adb9524-25ff-44a6-b39f-6a4c6fb0e715
+		sourceLineageTag: cargo
+		summarizeBy: none
+		sourceColumn: cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column departamento
+		dataType: string
+		lineageTag: 0ca8c749-4b3a-4afb-a1ed-5d2eaa2e662b
+		sourceLineageTag: departamento
+		summarizeBy: none
+		sourceColumn: departamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column salario
+		dataType: double
+		lineageTag: e3f7cbc5-3f40-40ac-80f7-5546405ecabe
+		sourceLineageTag: salario
+		summarizeBy: sum
+		sourceColumn: salario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column data_admissao
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6d27807c-d1bc-4b94-874a-f91bf4e35fdf
+		sourceLineageTag: data_admissao
+		summarizeBy: none
+		sourceColumn: data_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_desligamento
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 79ae4f52-b3ca-4bbc-bf3e-8fa9425f9f30
+		sourceLineageTag: data_desligamento
+		summarizeBy: none
+		sourceColumn: data_desligamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column ativo_fim_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 499468ba-33d0-4597-a31e-23722bce487d
+		sourceLineageTag: ativo_fim_mes
+		summarizeBy: sum
+		sourceColumn: ativo_fim_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligado_no_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 7dfe166c-37e3-4cfc-9ee7-22cc3d28e4c3
+		sourceLineageTag: desligado_no_mes
+		summarizeBy: sum
+		sourceColumn: desligado_no_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column admitido_no_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 383bb659-eced-4ffa-80c9-1104123ad7ae
+		sourceLineageTag: admitido_no_mes
+		summarizeBy: sum
+		sourceColumn: admitido_no_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_extras
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f2700a8-15de-4c6b-974d-e466251c66ef
+		sourceLineageTag: horas_extras
+		summarizeBy: sum
+		sourceColumn: horas_extras
+
+		annotation SummarizationSetBy = Automatic
+
+	column faltas
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cb163e7-07ba-4375-a387-9488a4f13f9c
+		sourceLineageTag: faltas
+		summarizeBy: sum
+		sourceColumn: faltas
+
+		annotation SummarizationSetBy = Automatic
+
+	column nota_avaliacao
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 22ca5bd2-9045-4de7-974b-1a86268ae90a
+		sourceLineageTag: nota_avaliacao
+		summarizeBy: sum
+		sourceColumn: nota_avaliacao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	partition fato_rh = entity
+		mode: directLake
+		source
+			entityName: fato_rh
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

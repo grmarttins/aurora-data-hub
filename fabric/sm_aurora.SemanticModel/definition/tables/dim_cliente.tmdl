@@ -1,0 +1,30 @@
+table dim_cliente
+	lineageTag: 65c0575f-ec5e-40e6-a33d-72cb75a9107d
+	sourceLineageTag: [gold].[dim_cliente]
+
+	column cliente_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d04a724-a063-4543-a75b-db98a0dc6b7d
+		sourceLineageTag: cliente_key
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliente
+		dataType: string
+		lineageTag: a636cc7c-fa47-4cda-a05c-2b8dea8c4ad6
+		sourceLineageTag: cliente
+		summarizeBy: none
+		sourceColumn: cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cliente = entity
+		mode: directLake
+		source
+			entityName: dim_cliente
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

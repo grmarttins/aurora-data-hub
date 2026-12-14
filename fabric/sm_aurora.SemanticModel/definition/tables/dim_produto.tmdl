@@ -1,0 +1,39 @@
+table dim_produto
+	lineageTag: 49b39803-0d89-41b3-8c1a-0766a140743c
+	sourceLineageTag: [gold].[dim_produto]
+
+	column produto_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 886a81a4-f910-4a1b-851a-bf1be765c9d1
+		sourceLineageTag: produto_key
+		summarizeBy: none
+		sourceColumn: produto_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column produto
+		dataType: string
+		lineageTag: ec2c2ac0-d41c-4a8c-9dc5-f5a552582650
+		sourceLineageTag: produto
+		summarizeBy: none
+		sourceColumn: produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 7b41563d-5259-403b-b8e9-7302d3e5b1eb
+		sourceLineageTag: categoria
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_produto = entity
+		mode: directLake
+		source
+			entityName: dim_produto
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

@@ -1,0 +1,91 @@
+table fato_marketing
+	lineageTag: 5c8fe665-feea-47f9-b039-5ea049a988e8
+	sourceLineageTag: [gold].[fato_marketing]
+
+	column data_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1916a767-a00b-4286-8b53-c6d096ffe498
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column campanha_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a7b7d959-5490-48f8-abd6-6c7d686cbc3e
+		sourceLineageTag: campanha_key
+		summarizeBy: none
+		sourceColumn: campanha_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: fc9a92dc-d37e-4753-9fd8-bffd500d1b60
+		sourceLineageTag: regiao
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column investimento
+		dataType: double
+		lineageTag: 7d6ee4b2-eee9-470d-8450-eab60d2af076
+		sourceLineageTag: investimento
+		summarizeBy: sum
+		sourceColumn: investimento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column impressoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 647e211b-3e57-4949-ba23-1d9eb68c0bf7
+		sourceLineageTag: impressoes
+		summarizeBy: sum
+		sourceColumn: impressoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliques
+		dataType: int64
+		formatString: 0
+		lineageTag: 269d9a17-1959-49c5-a505-3d190d914381
+		sourceLineageTag: cliques
+		summarizeBy: sum
+		sourceColumn: cliques
+
+		annotation SummarizationSetBy = Automatic
+
+	column leads
+		dataType: int64
+		formatString: 0
+		lineageTag: 84a43dc3-b1ec-4fa7-af5a-c4ebe9a1c5b1
+		sourceLineageTag: leads
+		summarizeBy: sum
+		sourceColumn: leads
+
+		annotation SummarizationSetBy = Automatic
+
+	column conversoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 84bfdae8-be59-47ab-88ad-88f193ac530b
+		sourceLineageTag: conversoes
+		summarizeBy: sum
+		sourceColumn: conversoes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_marketing = entity
+		mode: directLake
+		source
+			entityName: fato_marketing
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

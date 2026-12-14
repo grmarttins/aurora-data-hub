@@ -1,0 +1,30 @@
+table dim_vendedor
+	lineageTag: 14189cc6-7dd9-4166-833e-91c8135d2b4a
+	sourceLineageTag: [gold].[dim_vendedor]
+
+	column vendedor_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f507b834-c67e-43b1-9703-817e660f6611
+		sourceLineageTag: vendedor_key
+		summarizeBy: none
+		sourceColumn: vendedor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendedor
+		dataType: string
+		lineageTag: c6c28c1c-6c1b-42fb-91f9-7c2cdf4d87de
+		sourceLineageTag: vendedor
+		summarizeBy: none
+		sourceColumn: vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vendedor = entity
+		mode: directLake
+		source
+			entityName: dim_vendedor
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+
