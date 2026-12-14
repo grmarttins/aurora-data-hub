@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rel_aurora"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4b492ea7-08d2-479e-9760-39a88697fc42"
+  }
+}

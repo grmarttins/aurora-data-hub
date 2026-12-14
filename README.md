@@ -78,6 +78,7 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 ├── fabric/                    # itens do workspace, versionados pelo Git integration do Fabric
 │   ├── sm_aurora.SemanticModel/   # modelo semântico em TMDL (tabelas, relacionamentos, medidas)
 │   ├── wh_aurora.Warehouse/
+│   ├── rel_aurora.Report/        # relatório Power BI (PBIR), ligado ao sm_aurora
 │   ├── lh_aurora.Lakehouse/
 │   ├── pl_aurora_diario.DataPipeline/
 │   └── *.Notebook/
@@ -126,7 +127,7 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Data Pipeline: Bronze → Silver → Gold, agendado diariamente (`pl_aurora_diario`)
 - [x] Versionamento: workspace conectado ao GitHub (Git integration), pasta `/fabric`
 - [x] Modelo semântico `sm_aurora` (Direct Lake): relacionamentos, medidas DAX e ajustes (`docs/modelo-semantico.md`)
-- [ ] Relatório Power BI
+- [ ] Relatório Power BI: primeira versão gerada em `fabric/rel_aurora.Report` (5 páginas); falta revisar o visual no Fabric
 - [ ] Fabric App e Data Agent
 - [ ] Logic Apps + agente de IA de validação
 - [ ] CI/CD com GitHub Actions
