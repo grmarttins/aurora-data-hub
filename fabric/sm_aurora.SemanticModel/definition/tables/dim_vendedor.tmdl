@@ -4,6 +4,7 @@ table dim_vendedor
 
 	column vendedor_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: f507b834-c67e-43b1-9703-817e660f6611
 		sourceLineageTag: vendedor_key

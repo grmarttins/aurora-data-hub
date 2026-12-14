@@ -4,6 +4,7 @@ table dim_filial
 
 	column filial_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 12f77ea6-b11b-41dd-9e1c-345be5dd2d0c
 		sourceLineageTag: filial_key

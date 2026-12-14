@@ -4,6 +4,7 @@ table dim_cliente
 
 	column cliente_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 4d04a724-a063-4543-a75b-db98a0dc6b7d
 		sourceLineageTag: cliente_key

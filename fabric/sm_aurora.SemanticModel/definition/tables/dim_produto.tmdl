@@ -4,6 +4,7 @@ table dim_produto
 
 	column produto_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 886a81a4-f910-4a1b-851a-bf1be765c9d1
 		sourceLineageTag: produto_key

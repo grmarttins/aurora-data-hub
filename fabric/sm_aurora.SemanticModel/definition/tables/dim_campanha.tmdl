@@ -4,6 +4,7 @@ table dim_campanha
 
 	column campanha_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 9bc3710c-2b2a-4f11-bbad-4f3727c45ef3
 		sourceLineageTag: campanha_key

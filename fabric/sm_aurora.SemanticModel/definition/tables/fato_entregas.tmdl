@@ -2,6 +2,38 @@ table fato_entregas
 	lineageTag: 7a5a9db1-04c3-424d-b5d1-148ad1848b40
 	sourceLineageTag: [gold].[fato_entregas]
 
+	measure Entregas = COUNTROWS ( fato_entregas )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure 'Entregas Concluídas' = CALCULATE ( COUNTROWS ( fato_entregas ), NOT ISBLANK ( fato_entregas[data_entrega_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure 'Em Trânsito' = CALCULATE ( COUNTROWS ( fato_entregas ), ISBLANK ( fato_entregas[data_entrega_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure '% No Prazo' = DIVIDE ( SUM ( fato_entregas[no_prazo] ), [Entregas Concluídas] )
+		formatString: 0.0%
+		displayFolder: Logística
+
+	measure 'Atraso Médio (dias)' = CALCULATE ( AVERAGE ( fato_entregas[dias_atraso] ), fato_entregas[dias_atraso] > 0 )
+		formatString: 0.0
+		displayFolder: Logística
+
+	measure 'Custo Frete' = SUM ( fato_entregas[custo_frete] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Logística
+
+	measure 'Frete % Receita' = DIVIDE ( [Custo Frete], [Receita] )
+		formatString: 0.0%
+		displayFolder: Logística
+
+	measure 'Entregas por Data de Entrega' = CALCULATE ( [Entregas], USERELATIONSHIP ( fato_entregas[data_entrega_key], dim_data[data_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
 	column entrega_id
 		dataType: string
 		lineageTag: 69018922-7022-417e-9a60-2a3b4b52fb5d
@@ -26,6 +58,7 @@ table fato_entregas
 
 	column data_envio_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 0fc686d3-ebf4-407b-a0b2-8561c9685c90
 		sourceLineageTag: data_envio_key
@@ -38,10 +71,11 @@ table fato_entregas
 
 	column data_prevista_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 4e2672c0-4227-4fee-9db3-ed00ad9c472e
 		sourceLineageTag: data_prevista_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: data_prevista_key
 
 		changedProperty = IsHidden
@@ -50,10 +84,11 @@ table fato_entregas
 
 	column data_entrega_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 54a131b0-e772-4f60-a9b8-c4aed4f2408a
 		sourceLineageTag: data_entrega_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: data_entrega_key
 
 		changedProperty = IsHidden
@@ -62,6 +97,7 @@ table fato_entregas
 
 	column filial_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 7d01e46b-bfbc-4a40-bbd0-778fade58c7e
 		sourceLineageTag: filial_key
