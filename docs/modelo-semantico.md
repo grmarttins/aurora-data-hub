@@ -47,9 +47,9 @@ As duas datas inativas de entregas são usadas com `USERELATIONSHIP` nas medidas
 
 ## 4. Medidas (DAX)
 
-Cada medida fica na sua fato, numa pasta de exibição com o nome do setor.
+Todas as medidas ficam na tabela `_Medidas` (tabela calculada sem dados, com uma coluna oculta), em pastas de exibição por setor. Elas cruzam as fatos pelas colunas totalmente qualificadas, então a tabela onde moram não altera o resultado.
 
-### Vendas (em `fato_vendas`)
+### Vendas
 ```dax
 Receita = CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] = "Faturado" )
 
@@ -72,7 +72,7 @@ Receita MoM % = DIVIDE ( [Receita] - [Receita Mês Anterior], [Receita Mês Ante
 Receita Acumulada Ano = TOTALYTD ( [Receita], dim_data[data] )
 ```
 
-### Logística (em `fato_entregas`)
+### Logística
 ```dax
 Entregas = COUNTROWS ( fato_entregas )
 
@@ -92,7 +92,7 @@ Entregas por Data de Entrega =
 CALCULATE ( [Entregas], USERELATIONSHIP ( fato_entregas[data_entrega_key], dim_data[data_key] ) )
 ```
 
-### Financeiro (em `fato_financeiro`)
+### Financeiro
 ```dax
 Receita Realizada = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Receita" )
 
@@ -109,7 +109,7 @@ Desvio Orçamento Despesa % = DIVIDE ( [Despesa Realizada] - [Despesa Orçada], 
 Valor em Atraso = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[status] = "Atrasado" )
 ```
 
-### RH (em `fato_rh`)
+### RH
 `fato_rh` é um **snapshot mensal**: o mesmo funcionário aparece em todos os meses. Por isso headcount e folha **não podem ser somados entre meses**. As medidas usam sempre o último mês do período filtrado.
 
 ```dax
@@ -134,7 +134,7 @@ Total de Faltas = SUM ( fato_rh[faltas] )
 Nota Média Avaliação = AVERAGE ( fato_rh[nota_avaliacao] )
 ```
 
-### Marketing (em `fato_marketing`)
+### Marketing
 ```dax
 Investimento Total = SUM ( fato_marketing[investimento] )
 

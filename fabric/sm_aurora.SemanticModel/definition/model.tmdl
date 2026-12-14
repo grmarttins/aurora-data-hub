@@ -12,6 +12,7 @@ annotation PBI_QueryOrder = ["DirectLake - wh_aurora"]
 
 annotation PBI_ProTooling = ["DirectLakeOnOneLakeInWeb","WebModelingEdit"]
 
+ref table _Medidas
 ref table dim_campanha
 ref table dim_cliente
 ref table dim_data

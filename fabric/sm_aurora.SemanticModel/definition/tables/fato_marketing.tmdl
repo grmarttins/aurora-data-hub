@@ -2,34 +2,6 @@ table fato_marketing
 	lineageTag: 5c8fe665-feea-47f9-b039-5ea049a988e8
 	sourceLineageTag: [gold].[fato_marketing]
 
-	measure 'Investimento Total' = SUM ( fato_marketing[investimento] )
-		formatString: "R$"\ #,0.00
-		displayFolder: Marketing
-
-	measure 'Total de Leads' = SUM ( fato_marketing[leads] )
-		formatString: #,0
-		displayFolder: Marketing
-
-	measure 'Conversões' = SUM ( fato_marketing[conversoes] )
-		formatString: #,0
-		displayFolder: Marketing
-
-	measure 'CTR %' = DIVIDE ( SUM ( fato_marketing[cliques] ), SUM ( fato_marketing[impressoes] ) )
-		formatString: 0.0%
-		displayFolder: Marketing
-
-	measure CPL = DIVIDE ( [Investimento Total], [Total de Leads] )
-		formatString: "R$"\ #,0.00
-		displayFolder: Marketing
-
-	measure 'Taxa de Conversão %' = DIVIDE ( [Conversões], [Total de Leads] )
-		formatString: 0.0%
-		displayFolder: Marketing
-
-	measure ROAS = DIVIDE ( [Receita], [Investimento Total] )
-		formatString: 0.00
-		displayFolder: Marketing
-
 	column data_key
 		dataType: int64
 		isHidden

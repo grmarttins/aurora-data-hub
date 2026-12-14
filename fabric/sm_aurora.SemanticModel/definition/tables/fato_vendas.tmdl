@@ -2,42 +2,6 @@ table fato_vendas
 	lineageTag: e009a07c-bbb9-4dee-8bc2-53546246cfab
 	sourceLineageTag: [gold].[fato_vendas]
 
-	measure Receita = CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] = "Faturado" )
-		formatString: "R$"\ #,0.00
-		displayFolder: Vendas
-
-	measure Pedidos = CALCULATE ( DISTINCTCOUNT ( fato_vendas[pedido_id] ), fato_vendas[status] = "Faturado" )
-		formatString: #,0
-		displayFolder: Vendas
-
-	measure 'Ticket Médio' = DIVIDE ( [Receita], [Pedidos] )
-		formatString: "R$"\ #,0.00
-		displayFolder: Vendas
-
-	measure 'Itens Vendidos' = CALCULATE ( SUM ( fato_vendas[quantidade] ), fato_vendas[status] = "Faturado" )
-		formatString: #,0
-		displayFolder: Vendas
-
-	measure 'Taxa de Cancelamento' =
-			DIVIDE (
-			    CALCULATE ( DISTINCTCOUNT ( fato_vendas[pedido_id] ), fato_vendas[status] = "Cancelado" ),
-			    DISTINCTCOUNT ( fato_vendas[pedido_id] )
-			)
-		formatString: 0.0%
-		displayFolder: Vendas
-
-	measure 'Receita Mês Anterior' = CALCULATE ( [Receita], DATEADD ( dim_data[data], -1, MONTH ) )
-		formatString: "R$"\ #,0.00
-		displayFolder: Vendas
-
-	measure 'Receita MoM %' = DIVIDE ( [Receita] - [Receita Mês Anterior], [Receita Mês Anterior] )
-		formatString: 0.0%
-		displayFolder: Vendas
-
-	measure 'Receita Acumulada Ano' = TOTALYTD ( [Receita], dim_data[data] )
-		formatString: "R$"\ #,0.00
-		displayFolder: Vendas
-
 	column pedido_id
 		dataType: string
 		lineageTag: a64b4e8a-f6cb-4499-87fa-a88cd557ae71

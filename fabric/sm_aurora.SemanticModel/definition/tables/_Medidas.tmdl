@@ -1,0 +1,174 @@
+table _Medidas
+
+	measure Receita = CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] = "Faturado" )
+		formatString: "R$"\ #,0.00
+		displayFolder: Vendas
+
+	measure Pedidos = CALCULATE ( DISTINCTCOUNT ( fato_vendas[pedido_id] ), fato_vendas[status] = "Faturado" )
+		formatString: #,0
+		displayFolder: Vendas
+
+	measure 'Ticket Médio' = DIVIDE ( [Receita], [Pedidos] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Vendas
+
+	measure 'Itens Vendidos' = CALCULATE ( SUM ( fato_vendas[quantidade] ), fato_vendas[status] = "Faturado" )
+		formatString: #,0
+		displayFolder: Vendas
+
+	measure 'Taxa de Cancelamento' =
+			DIVIDE (
+			    CALCULATE ( DISTINCTCOUNT ( fato_vendas[pedido_id] ), fato_vendas[status] = "Cancelado" ),
+			    DISTINCTCOUNT ( fato_vendas[pedido_id] )
+			)
+		formatString: 0.0%
+		displayFolder: Vendas
+
+	measure 'Receita Mês Anterior' = CALCULATE ( [Receita], DATEADD ( dim_data[data], -1, MONTH ) )
+		formatString: "R$"\ #,0.00
+		displayFolder: Vendas
+
+	measure 'Receita MoM %' = DIVIDE ( [Receita] - [Receita Mês Anterior], [Receita Mês Anterior] )
+		formatString: 0.0%
+		displayFolder: Vendas
+
+	measure 'Receita Acumulada Ano' = TOTALYTD ( [Receita], dim_data[data] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Vendas
+
+	measure Entregas = COUNTROWS ( fato_entregas )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure 'Entregas Concluídas' = CALCULATE ( COUNTROWS ( fato_entregas ), NOT ISBLANK ( fato_entregas[data_entrega_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure 'Em Trânsito' = CALCULATE ( COUNTROWS ( fato_entregas ), ISBLANK ( fato_entregas[data_entrega_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure '% No Prazo' = DIVIDE ( SUM ( fato_entregas[no_prazo] ), [Entregas Concluídas] )
+		formatString: 0.0%
+		displayFolder: Logística
+
+	measure 'Atraso Médio (dias)' = CALCULATE ( AVERAGE ( fato_entregas[dias_atraso] ), fato_entregas[dias_atraso] > 0 )
+		formatString: 0.0
+		displayFolder: Logística
+
+	measure 'Custo Frete' = SUM ( fato_entregas[custo_frete] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Logística
+
+	measure 'Frete % Receita' = DIVIDE ( [Custo Frete], [Receita] )
+		formatString: 0.0%
+		displayFolder: Logística
+
+	measure 'Entregas por Data de Entrega' = CALCULATE ( [Entregas], USERELATIONSHIP ( fato_entregas[data_entrega_key], dim_data[data_key] ) )
+		formatString: #,0
+		displayFolder: Logística
+
+	measure 'Receita Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Receita" )
+		formatString: "R$"\ #,0.00
+		displayFolder: Financeiro
+
+	measure 'Despesa Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Despesa" )
+		formatString: "R$"\ #,0.00
+		displayFolder: Financeiro
+
+	measure 'Despesa Orçada' = CALCULATE ( SUM ( fato_financeiro[valor_orcado] ), fato_financeiro[tipo] = "Despesa" )
+		formatString: "R$"\ #,0.00
+		displayFolder: Financeiro
+
+	measure Resultado = [Receita Realizada] - [Despesa Realizada]
+		formatString: "R$"\ #,0.00
+		displayFolder: Financeiro
+
+	measure 'Margem %' = DIVIDE ( [Resultado], [Receita Realizada] )
+		formatString: 0.0%
+		displayFolder: Financeiro
+
+	measure 'Desvio Orçamento Despesa %' = DIVIDE ( [Despesa Realizada] - [Despesa Orçada], [Despesa Orçada] )
+		formatString: 0.0%
+		displayFolder: Financeiro
+
+	measure 'Valor em Atraso' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[status] = "Atrasado" )
+		formatString: "R$"\ #,0.00
+		displayFolder: Financeiro
+
+	measure Headcount =
+			VAR UltimoMes = MAX ( fato_rh[data_key] )
+			RETURN
+			    CALCULATE ( SUM ( fato_rh[ativo_fim_mes] ), fato_rh[data_key] = UltimoMes )
+		formatString: #,0
+		displayFolder: RH
+
+	measure 'Folha Mensal' =
+			VAR UltimoMes = MAX ( fato_rh[data_key] )
+			RETURN
+			    CALCULATE ( SUM ( fato_rh[salario] ), fato_rh[data_key] = UltimoMes, fato_rh[ativo_fim_mes] = 1 )
+		formatString: "R$"\ #,0.00
+		displayFolder: RH
+
+	measure 'Admissões' = SUM ( fato_rh[admitido_no_mes] )
+		formatString: #,0
+		displayFolder: RH
+
+	measure Desligamentos = SUM ( fato_rh[desligado_no_mes] )
+		formatString: #,0
+		displayFolder: RH
+
+	measure 'Turnover %' = DIVIDE ( [Desligamentos], AVERAGEX ( VALUES ( dim_data[ano_mes] ), [Headcount] ) )
+		formatString: 0.0%
+		displayFolder: RH
+
+	measure 'Horas Extras' = SUM ( fato_rh[horas_extras] )
+		formatString: #,0
+		displayFolder: RH
+
+	measure 'Total de Faltas' = SUM ( fato_rh[faltas] )
+		formatString: #,0
+		displayFolder: RH
+
+	measure 'Nota Média Avaliação' = AVERAGE ( fato_rh[nota_avaliacao] )
+		formatString: 0.00
+		displayFolder: RH
+
+	measure 'Investimento Total' = SUM ( fato_marketing[investimento] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Marketing
+
+	measure 'Total de Leads' = SUM ( fato_marketing[leads] )
+		formatString: #,0
+		displayFolder: Marketing
+
+	measure 'Conversões' = SUM ( fato_marketing[conversoes] )
+		formatString: #,0
+		displayFolder: Marketing
+
+	measure 'CTR %' = DIVIDE ( SUM ( fato_marketing[cliques] ), SUM ( fato_marketing[impressoes] ) )
+		formatString: 0.0%
+		displayFolder: Marketing
+
+	measure CPL = DIVIDE ( [Investimento Total], [Total de Leads] )
+		formatString: "R$"\ #,0.00
+		displayFolder: Marketing
+
+	measure 'Taxa de Conversão %' = DIVIDE ( [Conversões], [Total de Leads] )
+		formatString: 0.0%
+		displayFolder: Marketing
+
+	measure ROAS = DIVIDE ( [Receita], [Investimento Total] )
+		formatString: 0.00
+		displayFolder: Marketing
+
+	column Coluna
+		dataType: int64
+		isHidden
+		isDataTypeInferred
+		summarizeBy: none
+		sourceColumn: [Coluna]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "Coluna", 1 )

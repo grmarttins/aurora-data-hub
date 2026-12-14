@@ -2,34 +2,6 @@ table fato_financeiro
 	lineageTag: 1d266abb-04b3-46eb-b32f-ca11fddffb38
 	sourceLineageTag: [gold].[fato_financeiro]
 
-	measure 'Receita Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Receita" )
-		formatString: "R$"\ #,0.00
-		displayFolder: Financeiro
-
-	measure 'Despesa Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Despesa" )
-		formatString: "R$"\ #,0.00
-		displayFolder: Financeiro
-
-	measure 'Despesa Orçada' = CALCULATE ( SUM ( fato_financeiro[valor_orcado] ), fato_financeiro[tipo] = "Despesa" )
-		formatString: "R$"\ #,0.00
-		displayFolder: Financeiro
-
-	measure Resultado = [Receita Realizada] - [Despesa Realizada]
-		formatString: "R$"\ #,0.00
-		displayFolder: Financeiro
-
-	measure 'Margem %' = DIVIDE ( [Resultado], [Receita Realizada] )
-		formatString: 0.0%
-		displayFolder: Financeiro
-
-	measure 'Desvio Orçamento Despesa %' = DIVIDE ( [Despesa Realizada] - [Despesa Orçada], [Despesa Orçada] )
-		formatString: 0.0%
-		displayFolder: Financeiro
-
-	measure 'Valor em Atraso' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[status] = "Atrasado" )
-		formatString: "R$"\ #,0.00
-		displayFolder: Financeiro
-
 	column data_key
 		dataType: int64
 		isHidden

@@ -2,44 +2,6 @@ table fato_rh
 	lineageTag: cbe3562e-6a16-4d17-9753-eecc03301448
 	sourceLineageTag: [gold].[fato_rh]
 
-	measure Headcount =
-			VAR UltimoMes = MAX ( fato_rh[data_key] )
-			RETURN
-			    CALCULATE ( SUM ( fato_rh[ativo_fim_mes] ), fato_rh[data_key] = UltimoMes )
-		formatString: #,0
-		displayFolder: RH
-
-	measure 'Folha Mensal' =
-			VAR UltimoMes = MAX ( fato_rh[data_key] )
-			RETURN
-			    CALCULATE ( SUM ( fato_rh[salario] ), fato_rh[data_key] = UltimoMes, fato_rh[ativo_fim_mes] = 1 )
-		formatString: "R$"\ #,0.00
-		displayFolder: RH
-
-	measure 'Admissões' = SUM ( fato_rh[admitido_no_mes] )
-		formatString: #,0
-		displayFolder: RH
-
-	measure Desligamentos = SUM ( fato_rh[desligado_no_mes] )
-		formatString: #,0
-		displayFolder: RH
-
-	measure 'Turnover %' = DIVIDE ( [Desligamentos], AVERAGEX ( VALUES ( dim_data[ano_mes] ), [Headcount] ) )
-		formatString: 0.0%
-		displayFolder: RH
-
-	measure 'Horas Extras' = SUM ( fato_rh[horas_extras] )
-		formatString: #,0
-		displayFolder: RH
-
-	measure 'Total de Faltas' = SUM ( fato_rh[faltas] )
-		formatString: #,0
-		displayFolder: RH
-
-	measure 'Nota Média Avaliação' = AVERAGE ( fato_rh[nota_avaliacao] )
-		formatString: 0.00
-		displayFolder: RH
-
 	column data_key
 		dataType: int64
 		isHidden

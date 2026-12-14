@@ -2,38 +2,6 @@ table fato_entregas
 	lineageTag: 7a5a9db1-04c3-424d-b5d1-148ad1848b40
 	sourceLineageTag: [gold].[fato_entregas]
 
-	measure Entregas = COUNTROWS ( fato_entregas )
-		formatString: #,0
-		displayFolder: Logística
-
-	measure 'Entregas Concluídas' = CALCULATE ( COUNTROWS ( fato_entregas ), NOT ISBLANK ( fato_entregas[data_entrega_key] ) )
-		formatString: #,0
-		displayFolder: Logística
-
-	measure 'Em Trânsito' = CALCULATE ( COUNTROWS ( fato_entregas ), ISBLANK ( fato_entregas[data_entrega_key] ) )
-		formatString: #,0
-		displayFolder: Logística
-
-	measure '% No Prazo' = DIVIDE ( SUM ( fato_entregas[no_prazo] ), [Entregas Concluídas] )
-		formatString: 0.0%
-		displayFolder: Logística
-
-	measure 'Atraso Médio (dias)' = CALCULATE ( AVERAGE ( fato_entregas[dias_atraso] ), fato_entregas[dias_atraso] > 0 )
-		formatString: 0.0
-		displayFolder: Logística
-
-	measure 'Custo Frete' = SUM ( fato_entregas[custo_frete] )
-		formatString: "R$"\ #,0.00
-		displayFolder: Logística
-
-	measure 'Frete % Receita' = DIVIDE ( [Custo Frete], [Receita] )
-		formatString: 0.0%
-		displayFolder: Logística
-
-	measure 'Entregas por Data de Entrega' = CALCULATE ( [Entregas], USERELATIONSHIP ( fato_entregas[data_entrega_key], dim_data[data_key] ) )
-		formatString: #,0
-		displayFolder: Logística
-
 	column entrega_id
 		dataType: string
 		lineageTag: 69018922-7022-417e-9a60-2a3b4b52fb5d
