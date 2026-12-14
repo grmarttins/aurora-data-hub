@@ -74,7 +74,8 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 ├── sql/gold/                  # star schema no Warehouse (T-SQL)
 ├── docs/                      # diagramas e documentação
 │   ├── ingestao-email.md      # passo a passo da ingestão automática
-│   └── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
+│   ├── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
+│   └── app-e-data-agent.md    # app do Power BI e Data Agent (passo a passo)
 ├── rel_aurora.pbip            # abre o relatório no Power BI Desktop (aponta para fabric/rel_aurora.Report)
 ├── fabric/                    # itens do workspace, versionados pelo Git integration do Fabric
 │   ├── sm_aurora.SemanticModel/   # modelo semântico em TMDL (tabelas, relacionamentos, medidas)

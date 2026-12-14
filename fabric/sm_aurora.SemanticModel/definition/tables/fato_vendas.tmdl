@@ -1,3 +1,4 @@
+/// Itens de pedidos de venda: quantidade, preço, desconto, valor total e status (Faturado ou Cancelado).
 table fato_vendas
 	lineageTag: e009a07c-bbb9-4dee-8bc2-53546246cfab
 	sourceLineageTag: [gold].[fato_vendas]

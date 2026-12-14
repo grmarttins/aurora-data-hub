@@ -1,3 +1,4 @@
+/// Clientes que compram da Aurora.
 table dim_cliente
 	lineageTag: 65c0575f-ec5e-40e6-a33d-72cb75a9107d
 	sourceLineageTag: [gold].[dim_cliente]

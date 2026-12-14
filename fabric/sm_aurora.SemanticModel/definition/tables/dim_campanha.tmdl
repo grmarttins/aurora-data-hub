@@ -1,3 +1,4 @@
+/// Campanhas de marketing, com o canal.
 table dim_campanha
 	lineageTag: e58748cc-10b2-43a5-a324-c5f02e252f07
 	sourceLineageTag: [gold].[dim_campanha]

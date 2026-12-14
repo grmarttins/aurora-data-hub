@@ -1,3 +1,4 @@
+/// Filiais da Aurora, com UF e região.
 table dim_filial
 	lineageTag: 8034f066-e1a6-4a35-af40-9f3cbf8ea349
 	sourceLineageTag: [gold].[dim_filial]

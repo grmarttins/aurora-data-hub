@@ -1,3 +1,4 @@
+/// Vendedores responsáveis pelos pedidos.
 table dim_vendedor
 	lineageTag: 14189cc6-7dd9-4166-833e-91c8135d2b4a
 	sourceLineageTag: [gold].[dim_vendedor]

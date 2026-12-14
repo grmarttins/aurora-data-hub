@@ -1,3 +1,4 @@
+/// Foto mensal dos funcionários (snapshot): salário, status, admissões, desligamentos, horas extras, faltas e avaliação.
 table fato_rh
 	lineageTag: cbe3562e-6a16-4d17-9753-eecc03301448
 	sourceLineageTag: [gold].[fato_rh]

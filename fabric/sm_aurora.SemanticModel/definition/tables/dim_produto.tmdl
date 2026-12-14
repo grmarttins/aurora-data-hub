@@ -1,3 +1,4 @@
+/// Produtos vendidos, com a categoria.
 table dim_produto
 	lineageTag: 49b39803-0d89-41b3-8c1a-0766a140743c
 	sourceLineageTag: [gold].[dim_produto]

@@ -1,3 +1,4 @@
+/// Resultados diários das campanhas: investimento, impressões, cliques, leads e conversões.
 table fato_marketing
 	lineageTag: 5c8fe665-feea-47f9-b039-5ea049a988e8
 	sourceLineageTag: [gold].[fato_marketing]

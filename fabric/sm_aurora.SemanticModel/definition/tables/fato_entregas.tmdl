@@ -1,3 +1,4 @@
+/// Entregas dos pedidos: transportadora, prazo, atraso, peso e custo de frete.
 table fato_entregas
 	lineageTag: 7a5a9db1-04c3-424d-b5d1-148ad1848b40
 	sourceLineageTag: [gold].[fato_entregas]

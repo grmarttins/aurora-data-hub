@@ -1,3 +1,4 @@
+/// Calendário: datas com ano, trimestre, mês, dia e dia da semana.
 table dim_data
 	lineageTag: e367ea0b-3e5b-4fc1-b8db-19085368ada2
 	sourceLineageTag: [gold].[dim_data]

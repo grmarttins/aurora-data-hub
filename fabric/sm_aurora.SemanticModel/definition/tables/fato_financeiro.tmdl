@@ -1,3 +1,4 @@
+/// Lançamentos financeiros: receitas e despesas, valor orçado e valor realizado, por centro de custo.
 table fato_financeiro
 	lineageTag: 1d266abb-04b3-46eb-b32f-ca11fddffb38
 	sourceLineageTag: [gold].[fato_financeiro]
