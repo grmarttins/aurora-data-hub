@@ -75,6 +75,7 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 ├── docs/                      # diagramas e documentação
 │   ├── ingestao-email.md      # passo a passo da ingestão automática
 │   └── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
+├── rel_aurora.pbip            # abre o relatório no Power BI Desktop (aponta para fabric/rel_aurora.Report)
 ├── fabric/                    # itens do workspace, versionados pelo Git integration do Fabric
 │   ├── sm_aurora.SemanticModel/   # modelo semântico em TMDL (tabelas, relacionamentos, medidas)
 │   ├── wh_aurora.Warehouse/
