@@ -1,20 +1,25 @@
 table _Medidas
+	lineageTag: d5605962-b833-47fd-a2c6-f0810b2fe02d
 
 	measure Receita = CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] = "Faturado" )
 		formatString: "R$"\ #,0.00
 		displayFolder: Vendas
+		lineageTag: 40df5982-8b85-4347-bd65-b6377d1e7e7f
 
 	measure Pedidos = CALCULATE ( DISTINCTCOUNT ( fato_vendas[pedido_id] ), fato_vendas[status] = "Faturado" )
 		formatString: #,0
 		displayFolder: Vendas
+		lineageTag: 06b0ad9d-9622-401d-8031-ada9969b8e76
 
 	measure 'Ticket Médio' = DIVIDE ( [Receita], [Pedidos] )
 		formatString: "R$"\ #,0.00
 		displayFolder: Vendas
+		lineageTag: 2757b6a0-58f8-4c3c-9de0-63296ff55e9a
 
 	measure 'Itens Vendidos' = CALCULATE ( SUM ( fato_vendas[quantidade] ), fato_vendas[status] = "Faturado" )
 		formatString: #,0
 		displayFolder: Vendas
+		lineageTag: c58bfe0b-4db6-4b62-84f4-224a19ce8e48
 
 	measure 'Taxa de Cancelamento' =
 			DIVIDE (
@@ -23,78 +28,97 @@ table _Medidas
 			)
 		formatString: 0.0%
 		displayFolder: Vendas
+		lineageTag: 3ced7207-19dc-401c-b519-3a601d316040
 
 	measure 'Receita Mês Anterior' = CALCULATE ( [Receita], DATEADD ( dim_data[data], -1, MONTH ) )
 		formatString: "R$"\ #,0.00
 		displayFolder: Vendas
+		lineageTag: 82ba935c-5dd0-49ef-b85a-5023bd64a811
 
 	measure 'Receita MoM %' = DIVIDE ( [Receita] - [Receita Mês Anterior], [Receita Mês Anterior] )
 		formatString: 0.0%
 		displayFolder: Vendas
+		lineageTag: 7865adb8-4da2-4739-8e44-b6972442ab73
 
 	measure 'Receita Acumulada Ano' = TOTALYTD ( [Receita], dim_data[data] )
 		formatString: "R$"\ #,0.00
 		displayFolder: Vendas
+		lineageTag: d1bb42a9-6d3d-4590-9260-6bea5e17635b
 
 	measure Entregas = COUNTROWS ( fato_entregas )
 		formatString: #,0
 		displayFolder: Logística
+		lineageTag: 295ff4f3-2d37-4b36-86ec-1d6943bbf545
 
 	measure 'Entregas Concluídas' = CALCULATE ( COUNTROWS ( fato_entregas ), NOT ISBLANK ( fato_entregas[data_entrega_key] ) )
 		formatString: #,0
 		displayFolder: Logística
+		lineageTag: c733f875-6a40-449a-a6fc-cfd5ab19359e
 
 	measure 'Em Trânsito' = CALCULATE ( COUNTROWS ( fato_entregas ), ISBLANK ( fato_entregas[data_entrega_key] ) )
 		formatString: #,0
 		displayFolder: Logística
+		lineageTag: 7eeab3b5-fc5f-404b-bf97-856946c7de8a
 
 	measure '% No Prazo' = DIVIDE ( SUM ( fato_entregas[no_prazo] ), [Entregas Concluídas] )
 		formatString: 0.0%
 		displayFolder: Logística
+		lineageTag: 2ac8d6af-a90c-4c2d-899d-bb47b26854a8
 
 	measure 'Atraso Médio (dias)' = CALCULATE ( AVERAGE ( fato_entregas[dias_atraso] ), fato_entregas[dias_atraso] > 0 )
 		formatString: 0.0
 		displayFolder: Logística
+		lineageTag: ada750e2-1f62-4f45-a364-a3760bac365f
 
 	measure 'Custo Frete' = SUM ( fato_entregas[custo_frete] )
 		formatString: "R$"\ #,0.00
 		displayFolder: Logística
+		lineageTag: 3b4b7428-d8fa-4d00-937c-3bf59492e0e7
 
 	measure 'Frete % Receita' = DIVIDE ( [Custo Frete], [Receita] )
 		formatString: 0.0%
 		displayFolder: Logística
+		lineageTag: f30c0282-c947-4ad0-9bd9-16d73c026540
 
 	measure 'Entregas por Data de Entrega' = CALCULATE ( [Entregas], USERELATIONSHIP ( fato_entregas[data_entrega_key], dim_data[data_key] ) )
 		formatString: #,0
 		displayFolder: Logística
+		lineageTag: 13d62b21-95c2-481a-bf71-07ab1e69dd4b
 
 	measure 'Receita Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Receita" )
 		formatString: "R$"\ #,0.00
 		displayFolder: Financeiro
+		lineageTag: 0b251ff5-6de7-448e-b36b-238ef199b9ad
 
 	measure 'Despesa Realizada' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[tipo] = "Despesa" )
 		formatString: "R$"\ #,0.00
 		displayFolder: Financeiro
+		lineageTag: 41652def-ac5a-4fb7-967d-ba5bb658728a
 
 	measure 'Despesa Orçada' = CALCULATE ( SUM ( fato_financeiro[valor_orcado] ), fato_financeiro[tipo] = "Despesa" )
 		formatString: "R$"\ #,0.00
 		displayFolder: Financeiro
+		lineageTag: 68aad597-ba4b-414d-8b92-9c7b0ab06d16
 
 	measure Resultado = [Receita Realizada] - [Despesa Realizada]
 		formatString: "R$"\ #,0.00
 		displayFolder: Financeiro
+		lineageTag: 1d9b3592-44ab-4fb7-8e9b-04ca807ebdd1
 
 	measure 'Margem %' = DIVIDE ( [Resultado], [Receita Realizada] )
 		formatString: 0.0%
 		displayFolder: Financeiro
+		lineageTag: d025f699-aa5e-4d1e-b966-610ec939ed50
 
 	measure 'Desvio Orçamento Despesa %' = DIVIDE ( [Despesa Realizada] - [Despesa Orçada], [Despesa Orçada] )
 		formatString: 0.0%
 		displayFolder: Financeiro
+		lineageTag: 78c2b7ca-3fe3-4a1a-92a3-9c8a2115e5a6
 
 	measure 'Valor em Atraso' = CALCULATE ( SUM ( fato_financeiro[valor_realizado] ), fato_financeiro[status] = "Atrasado" )
 		formatString: "R$"\ #,0.00
 		displayFolder: Financeiro
+		lineageTag: fb384b72-a351-47db-b24d-6972ad7af7cd
 
 	measure Headcount =
 			VAR UltimoMes = MAX ( fato_rh[data_key] )
@@ -102,6 +126,7 @@ table _Medidas
 			    CALCULATE ( SUM ( fato_rh[ativo_fim_mes] ), fato_rh[data_key] = UltimoMes )
 		formatString: #,0
 		displayFolder: RH
+		lineageTag: 51db09bb-36c9-40bc-a663-ea5c0b2aa459
 
 	measure 'Folha Mensal' =
 			VAR UltimoMes = MAX ( fato_rh[data_key] )
@@ -109,66 +134,80 @@ table _Medidas
 			    CALCULATE ( SUM ( fato_rh[salario] ), fato_rh[data_key] = UltimoMes, fato_rh[ativo_fim_mes] = 1 )
 		formatString: "R$"\ #,0.00
 		displayFolder: RH
+		lineageTag: a57d3a35-deb3-4824-a1cb-eb90d701e2c2
 
-	measure 'Admissões' = SUM ( fato_rh[admitido_no_mes] )
+	measure Admissões = SUM ( fato_rh[admitido_no_mes] )
 		formatString: #,0
 		displayFolder: RH
+		lineageTag: 8ce58314-134e-4a1c-9b00-b8f31e6c8694
 
 	measure Desligamentos = SUM ( fato_rh[desligado_no_mes] )
 		formatString: #,0
 		displayFolder: RH
+		lineageTag: 6249c096-4f84-4222-97d4-400bcdc0f727
 
 	measure 'Turnover %' = DIVIDE ( [Desligamentos], AVERAGEX ( VALUES ( dim_data[ano_mes] ), [Headcount] ) )
 		formatString: 0.0%
 		displayFolder: RH
+		lineageTag: 733aae34-e476-42da-b84c-eb522fcd16f5
 
 	measure 'Horas Extras' = SUM ( fato_rh[horas_extras] )
 		formatString: #,0
 		displayFolder: RH
+		lineageTag: 6f88e35d-ec18-4664-99e4-8fbe7836b56a
 
 	measure 'Total de Faltas' = SUM ( fato_rh[faltas] )
 		formatString: #,0
 		displayFolder: RH
+		lineageTag: 40a5d277-ec9d-4faa-a040-c45d1fa64f01
 
 	measure 'Nota Média Avaliação' = AVERAGE ( fato_rh[nota_avaliacao] )
 		formatString: 0.00
 		displayFolder: RH
+		lineageTag: 232ba0d7-8433-485e-96b5-827937489ccc
 
 	measure 'Investimento Total' = SUM ( fato_marketing[investimento] )
 		formatString: "R$"\ #,0.00
 		displayFolder: Marketing
+		lineageTag: 0d908521-3514-4a84-91f0-ea5072cc8813
 
 	measure 'Total de Leads' = SUM ( fato_marketing[leads] )
 		formatString: #,0
 		displayFolder: Marketing
+		lineageTag: a3f18796-0358-411d-856a-514da7c46cd0
 
-	measure 'Conversões' = SUM ( fato_marketing[conversoes] )
+	measure Conversões = SUM ( fato_marketing[conversoes] )
 		formatString: #,0
 		displayFolder: Marketing
+		lineageTag: e6c529e3-8a9f-482b-98df-1e5d50da4402
 
 	measure 'CTR %' = DIVIDE ( SUM ( fato_marketing[cliques] ), SUM ( fato_marketing[impressoes] ) )
 		formatString: 0.0%
 		displayFolder: Marketing
+		lineageTag: c0fa12af-eca0-4de8-b3bd-51cb3f771ff9
 
 	measure CPL = DIVIDE ( [Investimento Total], [Total de Leads] )
 		formatString: "R$"\ #,0.00
 		displayFolder: Marketing
+		lineageTag: b6a2e2f2-2912-4f18-8ada-08fbd76f8109
 
 	measure 'Taxa de Conversão %' = DIVIDE ( [Conversões], [Total de Leads] )
 		formatString: 0.0%
 		displayFolder: Marketing
+		lineageTag: 79daddb8-b2c9-4284-b7eb-96e719857fe3
 
 	measure ROAS = DIVIDE ( [Receita], [Investimento Total] )
 		formatString: 0.00
 		displayFolder: Marketing
+		lineageTag: f2e54abb-7532-4d4c-b21a-e521516cd7c5
 
 	column Coluna
-		dataType: int64
 		isHidden
-		isDataTypeInferred
+		lineageTag: 3093db3d-ba00-44e4-b595-9d6d1267847d
 		summarizeBy: none
 		sourceColumn: [Coluna]
 
 	partition _Medidas = calculated
 		mode: import
 		source = ROW ( "Coluna", 1 )
+

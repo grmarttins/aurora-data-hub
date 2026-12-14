@@ -1,7 +1,7 @@
 table dim_data
-	dataCategory: Time
 	lineageTag: e367ea0b-3e5b-4fc1-b8db-19085368ada2
 	sourceLineageTag: [gold].[dim_data]
+	dataCategory: Time
 
 	column data_key
 		dataType: int64
@@ -57,11 +57,11 @@ table dim_data
 
 	column nome_mes
 		dataType: string
-		sortByColumn: mes
 		lineageTag: 20c8ba21-d25b-4f7f-b809-077ed8ac139d
 		sourceLineageTag: nome_mes
 		summarizeBy: none
 		sourceColumn: nome_mes
+		sortByColumn: mes
 
 		annotation SummarizationSetBy = Automatic
 
@@ -96,11 +96,11 @@ table dim_data
 
 	column dia_semana
 		dataType: string
-		sortByColumn: dia_semana_num
 		lineageTag: 3999f636-a1bd-44f6-bccd-fe142f9804a8
 		sourceLineageTag: dia_semana
 		summarizeBy: none
 		sourceColumn: dia_semana
+		sortByColumn: dia_semana_num
 
 		annotation SummarizationSetBy = Automatic
 
