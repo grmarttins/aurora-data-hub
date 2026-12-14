@@ -73,7 +73,8 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 │   └── 02_silver_transformacao.ipynb # limpeza, tipagem e deduplicação -> silver.*
 ├── sql/gold/                  # star schema no Warehouse (T-SQL)
 ├── docs/                      # diagramas e documentação
-│   └── ingestao-email.md      # passo a passo da ingestão automática
+│   ├── ingestao-email.md      # passo a passo da ingestão automática
+│   └── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
 ├── projeto-cmp.pbip           # projeto Power BI (formato PBIP)
 ├── projeto-cmp.SemanticModel/
 ├── projeto-cmp.Report/
@@ -119,7 +120,7 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake (`docs/ingestao-email.md`)
 - [x] Camada Silver: limpeza e padronização (`notebooks/02_silver_transformacao.ipynb`)
 - [x] Camada Gold: star schema no Warehouse (`sql/gold/`)
-- [ ] Data Pipeline: orquestração e agendamento
+- [x] Data Pipeline: Bronze → Silver → Gold, agendado diariamente (`pl_aurora_diario`)
 - [ ] Modelo semântico + relatório Power BI
 - [ ] Fabric App e Data Agent
 - [ ] Logic Apps + agente de IA de validação
