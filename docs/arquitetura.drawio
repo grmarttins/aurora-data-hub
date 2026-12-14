@@ -29,7 +29,7 @@
           <mxGeometry x="35" y="372" width="160" height="46" as="geometry" />
         </mxCell>
         <mxCell id="c10" value="Outlook do gerente&lt;br&gt;pasta aurora-entrada" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="250" y="235" width="140" height="70" as="geometry" />
+          <mxGeometry x="225" y="235" width="110" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c5" target="c10">
           <mxGeometry relative="1" as="geometry" />
@@ -47,33 +47,33 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c16" value="2. Ingestão (Azure)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#f0f6ff;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="410" y="100" width="360" height="330" as="geometry" />
+          <mxGeometry x="410" y="100" width="380" height="330" as="geometry" />
         </mxCell>
         <mxCell id="c17" value="Logic App&lt;br&gt;la-aurora-ingestao-email" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="430" y="235" width="150" height="70" as="geometry" />
+          <mxGeometry x="425" y="235" width="130" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c18" value="Data Lake Gen2&lt;br&gt;staurorahub2026&lt;br&gt;entrada-email/&amp;lt;setor&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="600" y="235" width="150" height="70" as="geometry" />
+          <mxGeometry x="645" y="235" width="130" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c19" value="Agente de IA (AI Foundry)&lt;br&gt;valida colunas e tipos" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f0f6ff;strokeColor=#6c8ebf;fontSize=12;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="430" y="130" width="150" height="70" as="geometry" />
+          <mxGeometry x="425" y="130" width="130" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c20" value="Quarentena&lt;br&gt;e-mail de retorno ao remetente" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="600" y="130" width="150" height="70" as="geometry" />
+          <mxGeometry x="645" y="130" width="130" height="70" as="geometry" />
         </mxCell>
         <mxCell id="c21" value="novo e-mail" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="c10" target="c17">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry x="-0.3" relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c22" value="salva o anexo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="c17" target="c18">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;" edge="1" parent="1" source="c17" target="c19">
+        <mxCell id="c23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c17" target="c19">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c24" value="inválido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;" edge="1" parent="1" source="c19" target="c20">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c25" value="válido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c19" target="c18">
+        <mxCell id="c25" value="válido" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c19" target="c18">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c26" value="3. Microsoft Fabric (workspace aurora-data-hub)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fillColor=#f1f8ee;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;" vertex="1" parent="1">
@@ -82,7 +82,7 @@
         <mxCell id="c27" value="Data Pipeline pl_aurora_diario (agendado diariamente)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="815" y="140" width="510" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="c28" value="Atalho OneLake&lt;br&gt;lh_aurora/Files" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="c28" value="Atalho OneLake&lt;br&gt;lh_aurora/Files&lt;br&gt;(sem cópia)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="815" y="200" width="100" height="80" as="geometry" />
         </mxCell>
         <mxCell id="c29" value="Bronze&lt;br&gt;Notebook 01&lt;br&gt;Delta bronze.*" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
@@ -97,7 +97,7 @@
         <mxCell id="c32" value="Modelo semântico sm_aurora&lt;br&gt;Direct Lake · 38 medidas (_Medidas)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1000" y="360" width="325" height="90" as="geometry" />
         </mxCell>
-        <mxCell id="c33" value="atalho (sem cópia)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="c18" target="c28">
+        <mxCell id="c33" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="c18" target="c28">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c34" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="c28" target="c29">
@@ -124,14 +124,14 @@
         <mxCell id="c41" value="Data Agent&lt;br&gt;da_aurora" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;dashed=1;" vertex="1" parent="1">
           <mxGeometry x="1390" y="340" width="170" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="c42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c32" target="c39">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="c42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c32" target="c39">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1346" y="378" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="c43" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c32" target="c40">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1355" y="405" /></Array></mxGeometry>
         </mxCell>
-        <mxCell id="c44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c32" target="c41">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="c44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=11;dashed=1;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c32" target="c41">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1364" y="432" /></Array></mxGeometry>
         </mxCell>
         <mxCell id="c45" value="5. Gerente" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1410" y="545" width="130" height="50" as="geometry" />
