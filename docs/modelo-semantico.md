@@ -129,26 +129,26 @@ Turnover % = DIVIDE ( [Desligamentos], AVERAGEX ( VALUES ( dim_data[ano_mes] ), 
 
 Horas Extras = SUM ( fato_rh[horas_extras] )
 
-Faltas = SUM ( fato_rh[faltas] )
+Total de Faltas = SUM ( fato_rh[faltas] )
 
 Nota Média Avaliação = AVERAGE ( fato_rh[nota_avaliacao] )
 ```
 
 ### Marketing (em `fato_marketing`)
 ```dax
-Investimento = SUM ( fato_marketing[investimento] )
+Investimento Total = SUM ( fato_marketing[investimento] )
 
-Leads = SUM ( fato_marketing[leads] )
+Total de Leads = SUM ( fato_marketing[leads] )
 
 Conversões = SUM ( fato_marketing[conversoes] )
 
 CTR % = DIVIDE ( SUM ( fato_marketing[cliques] ), SUM ( fato_marketing[impressoes] ) )
 
-CPL = DIVIDE ( [Investimento], [Leads] )
+CPL = DIVIDE ( [Investimento Total], [Total de Leads] )
 
-Taxa de Conversão % = DIVIDE ( [Conversões], [Leads] )
+Taxa de Conversão % = DIVIDE ( [Conversões], [Total de Leads] )
 
-ROAS = DIVIDE ( [Receita], [Investimento] )
+ROAS = DIVIDE ( [Receita], [Investimento Total] )
 ```
 
 > O `ROAS` cruza duas fatos pela data (receita total ÷ investimento total no período). Ele serve como indicador geral, não como atribuição por campanha.

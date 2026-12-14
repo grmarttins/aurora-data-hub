@@ -32,7 +32,7 @@ table fato_rh
 		formatString: #,0
 		displayFolder: RH
 
-	measure Faltas = SUM ( fato_rh[faltas] )
+	measure 'Total de Faltas' = SUM ( fato_rh[faltas] )
 		formatString: #,0
 		displayFolder: RH
 
