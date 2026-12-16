@@ -131,7 +131,8 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Versionamento: workspace conectado ao GitHub (Git integration), pasta `/fabric`
 - [x] Modelo semântico `sm_aurora` (Direct Lake): relacionamentos, medidas DAX e ajustes (`docs/modelo-semantico.md`)
 - [ ] Relatório Power BI: primeira versão gerada em `fabric/rel_aurora/rel_aurorav2.Report` (5 páginas); falta revisar o visual no Fabric
-- [ ] Fabric App e Data Agent
+- [x] Fabric App `Aurora Data Hub` publicado (audiência Gerência)
+- [ ] Data Agent `da_aurora`
 - [ ] Logic Apps + agente de IA de validação
 - [ ] CI/CD com GitHub Actions
 - [ ] Governança, segurança e monitoramento
