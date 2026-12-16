@@ -4,7 +4,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "fabric/rel_aurora.Report"
+        "path": "rel_aurorav2.Report"
       }
     }
   ],

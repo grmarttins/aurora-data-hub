@@ -76,11 +76,12 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 │   ├── ingestao-email.md      # passo a passo da ingestão automática
 │   ├── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
 │   └── app-e-data-agent.md    # app do Power BI e Data Agent (passo a passo)
-├── rel_aurora.pbip            # abre o relatório no Power BI Desktop (aponta para fabric/rel_aurora.Report)
 ├── fabric/                    # itens do workspace, versionados pelo Git integration do Fabric
-│   ├── sm_aurora.SemanticModel/   # modelo semântico em TMDL (tabelas, relacionamentos, medidas)
+│   ├── rel_aurora/
+│   │   ├── rel_aurorav2.pbip              # abre o relatório no Power BI Desktop
+│   │   ├── rel_aurorav2.SemanticModel/    # modelo semântico em TMDL (tabelas, relacionamentos, medidas)
+│   │   └── rel_aurorav2.Report/           # relatório Power BI (PBIR), ligado ao modelo ao lado
 │   ├── wh_aurora.Warehouse/
-│   ├── rel_aurora.Report/        # relatório Power BI (PBIR), ligado ao sm_aurora
 │   ├── lh_aurora.Lakehouse/
 │   ├── pl_aurora_diario.DataPipeline/
 │   └── *.Notebook/
@@ -129,7 +130,7 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Data Pipeline: Bronze → Silver → Gold, agendado diariamente (`pl_aurora_diario`)
 - [x] Versionamento: workspace conectado ao GitHub (Git integration), pasta `/fabric`
 - [x] Modelo semântico `sm_aurora` (Direct Lake): relacionamentos, medidas DAX e ajustes (`docs/modelo-semantico.md`)
-- [ ] Relatório Power BI: primeira versão gerada em `fabric/rel_aurora.Report` (5 páginas); falta revisar o visual no Fabric
+- [ ] Relatório Power BI: primeira versão gerada em `fabric/rel_aurora/rel_aurorav2.Report` (5 páginas); falta revisar o visual no Fabric
 - [ ] Fabric App e Data Agent
 - [ ] Logic Apps + agente de IA de validação
 - [ ] CI/CD com GitHub Actions

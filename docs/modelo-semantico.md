@@ -2,7 +2,7 @@
 
 O modelo lê as tabelas `gold.*` do Warehouse `wh_aurora` em modo **Direct Lake**. Ele não importa nem copia os dados: o Power BI lê os arquivos Delta direto do OneLake, então o relatório fica atualizado assim que o pipeline termina.
 
-> **Fonte da verdade:** o modelo é versionado em `fabric/sm_aurora.SemanticModel/` (TMDL) pelo Git integration do workspace. Os relacionamentos, a tabela de data, a ordenação, as colunas ocultas, os formatos e as medidas abaixo já estão aplicados nesses arquivos. Para alterar o modelo, edite no Fabric (ou no TMDL) e confirme pelo **Controle do código-fonte**; este guia serve de referência do que o modelo contém.
+> **Fonte da verdade:** o modelo é versionado em `fabric/rel_aurora/rel_aurorav2.SemanticModel/` (TMDL) pelo Git integration do workspace. Os relacionamentos, a tabela de data, a ordenação, as colunas ocultas, os formatos e as medidas abaixo já estão aplicados nesses arquivos. Para alterar o modelo, edite no Fabric (ou no TMDL) e confirme pelo **Controle do código-fonte**; este guia serve de referência do que o modelo contém.
 
 ## 1. Criar o modelo
 

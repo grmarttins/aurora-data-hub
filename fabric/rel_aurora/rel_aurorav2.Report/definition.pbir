@@ -3,7 +3,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../sm_aurora.SemanticModel"
+      "path": "../rel_aurorav2.SemanticModel"
     }
   }
 }
