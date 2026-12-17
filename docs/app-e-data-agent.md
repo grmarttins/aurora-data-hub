@@ -18,7 +18,7 @@ Em **Portal de administração → Configurações de locatário**, confirme (os
 | Os dados enviados ao Azure OpenAI podem ser processados fora da região geográfica da capacidade | Habilitado (a capacidade está em Brazil South) |
 | Pontos de extremidade XMLA | Já habilitado |
 
-A capacidade precisa ser Fabric paga (F2 ou maior) ou o trial.
+A capacidade precisa ser Fabric **paga (F2 ou maior)**. A capacidade trial **não** permite criar Data Agent ("Não é possível criar agentes de dados nesse espaço de trabalho: um administrador precisa alterar o tipo de SKU"). O Fabric App funciona no trial.
 
 ## 2. Data Agent
 
