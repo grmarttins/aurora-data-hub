@@ -2,7 +2,7 @@
 
 Passo a passo para recriar o ambiente (Azure + Microsoft Fabric) do zero, criando cada item à mão. Escrito durante a migração para a conta da faculdade, em dez/2026, e atualizado a cada etapa concluída.
 
-> **Status:** etapas 1 a 9 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor, notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório). Próxima: etapa 11, Fabric App. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
+> **Status:** etapas 1 a 9 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor, notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório, Fabric App). Etapa 12 (Data Agent) bloqueada por configuração do tenant da faculdade. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
 
 ## 📋 Antes de começar
 
@@ -404,9 +404,22 @@ Sem Git integration (GitHub desativado no tenant), o modelo é editado como arqu
 
 Alterações visuais depois: editar o PBIR e `python scripts/fabric_modelo.py enviar-relatorio` (ou `baixar-relatorio` para trazer o que foi editado no navegador).
 
-## 🧵 11. Fabric App *(a detalhar)*
+## 🧵 11. Fabric App
 
-Ver `docs/app-e-data-agent.md`, seção 3.
+1. 🧵 **Workspace → Criar aplicativo**.
+2. Aba **Configuração**:
+
+| Campo | Valor |
+|---|---|
+| Nome | `Aurora Data Hub` |
+| Descrição | `Indicadores de Vendas, Logística, Financeiro, RH e Marketing da Aurora` |
+
+3. Aba **Conteúdo** → **Adicionar conteúdo** → `rel_aurora`.
+4. Aba **Público-alvo** → público `Gerência` → **Conceder acesso a**: quem vai ver o app.
+5. **Publicar aplicativo**.
+6. ✅ O link do app (mostrado ao publicar; depois em 🧵 **Apps → Aurora Data Hub → Compartilhar**) abre o relatório com as 5 páginas.
+
+> 💰 Numa capacidade menor que F64, quem abre o app também precisa de licença Pro (ou avaliação).
 
 ## 🧵 12. Data Agent *(a detalhar)*
 
