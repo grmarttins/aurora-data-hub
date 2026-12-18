@@ -3,6 +3,7 @@
   "name": "f207f67453a24dd5ac67",
   "displayName": "Vendas",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
 }

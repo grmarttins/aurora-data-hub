@@ -3,6 +3,7 @@
   "name": "86ee019d417cda7a382e",
   "displayName": "Marketing",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
 }

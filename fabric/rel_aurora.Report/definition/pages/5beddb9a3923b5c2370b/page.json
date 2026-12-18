@@ -3,6 +3,7 @@
   "name": "5beddb9a3923b5c2370b",
   "displayName": "Financeiro",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
 }

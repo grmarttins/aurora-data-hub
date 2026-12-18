@@ -3,6 +3,7 @@
   "name": "e7d01288fb69d4f31224",
   "displayName": "Logística",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visibility": "HiddenInViewMode"
 }

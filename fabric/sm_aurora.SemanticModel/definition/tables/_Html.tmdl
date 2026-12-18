@@ -1,0 +1,1266 @@
+/// Medidas que montam o HTML/SVG dos visuais "HTML Content" do relatório (geradas por scripts/relatorio_html.py).
+table _Html
+
+	measure 'Html Geral KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Receita] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></div><div class='kb'><div class='lb'>Receita · Vendas</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Ticket médio " & ( VAR __f = [Ticket Médio] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [% No Prazo] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [% No Prazo] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg></div><div class='kb'><div class='lb'>Entregas no prazo · Logística</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "de " & ( VAR __f = [Entregas Concluídas] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " concluídas" & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [Resultado] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Resultado] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M14.5 9.3c-.4-.8-1.3-1.3-2.5-1.3-1.5 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 4 0 1.1-1 1.9-2.5 1.9-1.2 0-2.1-.5-2.5-1.3M12 6.5V8M12 16v1.5'/></svg></div><div class='kb'><div class='lb'>Resultado · Financeiro</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Margem " & ( VAR __f = [Margem %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [Headcount] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Headcount] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg></div><div class='kb'><div class='lb'>Headcount · RH</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Turnover " & ( VAR __f = [Turnover %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			VAR __k4 =
+			    VAR __vv = ( VAR __f = [Total de Leads] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Total de Leads] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:360ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></svg></div><div class='kb'><div class='lb'>Leads · Marketing</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "CPL " & ( VAR __f = [CPL] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(5,1fr)'>" & __k0 & __k1 & __k2 & __k3 & __k4 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[data] ), "__a", [Receita], "__b", CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] <> "Faturado" ) ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[data], , ASC ), "__top", [__a] + [__b] )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = FORMAT ( dim_data[data], "dd/mm" )
+			    VAR __tt = " title='" & __rt & ": Faturado " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & " · Cancelado/devolvido " & ( VAR __f = [__b] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</span>" )
+			    RETURN "<div class='bc' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i>" & IF ( [__b] > 0, "<i class='b' style='height:" & __hb & "%'></i>" ) & __pk & "</div>",
+			    "", dim_data[data], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & FORMAT ( dim_data[data], "dd/mm" ) & "</span>", "", dim_data[data], ASC )
+			VAR __tot = SUMX ( __t, [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita diária</div><div class='s'>Faturado e cancelado/devolvido por dia</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>Faturado</span><span style='--c:#D6D6D2'>Cancelado/devolvido</span></div><div class='tt'>Total faturado <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_vendas[canal] ), "__v", [Receita] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( fato_vendas[canal] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_vendas[canal] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por canal</div><div class='s'>Participação de cada canal de venda</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Lista' = ```
+			VAR __base = ADDCOLUMNS ( VALUES ( dim_vendedor[vendedor] ), "__v", [Receita], "__s", [Pedidos] )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = VAR __x = [__v] RETURN IF ( __x >= __media * 1.1, "g|Acima", IF ( __x >= __media * 0.9, "n|Na média", "o|Abaixo" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & [__s] & " pedidos" & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Top vendedores</div><div class='s'>Receita faturada no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[dia_semana_num], dim_data[dia_semana] ), "__v", [Receita] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( dim_data[dia_semana] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, dim_data[dia_semana_num], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & LEFT ( dim_data[dia_semana], 3 ) & "</span></div>",
+			    "", dim_data[dia_semana_num], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por dia da semana</div><div class='s'>Média do período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( dim_produto[categoria] ), "__v", [Receita] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( dim_produto[categoria] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por categoria</div><div class='s'>Ranking de categorias de produto</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Tabela' = ```
+			VAR __t = TOPN ( 3, ADDCOLUMNS ( SUMMARIZE ( fato_vendas, fato_vendas[pedido_id], dim_data[data], dim_cliente[cliente], dim_vendedor[vendedor], fato_vendas[status] ), "__v", CALCULATE ( SUM ( fato_vendas[valor_total] ) ), "__o", INT ( dim_data[data] ) * 100000 + VALUE ( RIGHT ( fato_vendas[pedido_id], 6 ) ) ), [__o], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__o], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_vendas[pedido_id] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class=''>" & "<div class='p'><div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", "<", "‹" ), "'", "’" ) & "</div>" & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & FORMAT ( dim_data[data], "dd/mm/yyyy" ) & "</td>" & "<td class='r'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</td>" & "<td class=''>" & "<span class='ch " & SWITCH ( fato_vendas[status], "Faturado", "g", "Cancelado", "r", "o" ) & "'>" & fato_vendas[status] & "</span>" & "</td>" & "</tr>", "", [__o], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Últimos pedidos</div><div class='s'>Pedidos mais recentes do período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class='m'>Pedido</th><th class=''>Cliente</th><th class='m'>Vendedor</th><th class='m'>Data</th><th class='r'>Valor</th><th class=''>Status</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Geral Extra' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_financeiro[centro_custo] ), "__v", [Despesa Realizada] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[centro_custo] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Despesa por centro de custo</div><div class='s'>Financeiro · realizado</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Receita] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></div><div class='kb'><div class='lb'>Receita faturada</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Média diária " & ( VAR __f = DIVIDE ( [Receita], COUNTROWS ( FILTER ( VALUES ( dim_data[data] ), [Receita] > 0 ) ) ) RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [Pedidos] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Pedidos] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10'/></svg></div><div class='kb'><div class='lb'>Pedidos</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Itens Vendidos] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " itens vendidos" & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [Ticket Médio] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Ticket Médio] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z'/><path d='M9 8h6M9 12h6'/></svg></div><div class='kb'><div class='lb'>Ticket médio</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "por pedido faturado" & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [Taxa de Cancelamento] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Taxa de Cancelamento] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9 9l6 6M15 9l-6 6'/></svg></div><div class='kb'><div class='lb'>Taxa de cancelamento</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "dos pedidos do período" & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(4,1fr)'>" & __k0 & __k1 & __k2 & __k3 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[data] ), "__a", [Receita], "__b", CALCULATE ( SUM ( fato_vendas[valor_total] ), fato_vendas[status] <> "Faturado" ) ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[data], , ASC ), "__top", [__a] + [__b] )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = FORMAT ( dim_data[data], "dd/mm" )
+			    VAR __tt = " title='" & __rt & ": Faturado " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & " · Cancelado/devolvido " & ( VAR __f = [__b] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</span>" )
+			    RETURN "<div class='bc' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i>" & IF ( [__b] > 0, "<i class='b' style='height:" & __hb & "%'></i>" ) & __pk & "</div>",
+			    "", dim_data[data], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & FORMAT ( dim_data[data], "dd/mm" ) & "</span>", "", dim_data[data], ASC )
+			VAR __tot = SUMX ( __t, [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita diária</div><div class='s'>Faturado e cancelado/devolvido por dia</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>Faturado</span><span style='--c:#D6D6D2'>Cancelado/devolvido</span></div><div class='tt'>Total faturado <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_vendas[canal] ), "__v", [Receita] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( fato_vendas[canal] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_vendas[canal] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por canal</div><div class='s'>Participação de cada canal de venda</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Lista' = ```
+			VAR __base = ADDCOLUMNS ( VALUES ( dim_vendedor[vendedor] ), "__v", [Receita], "__s", [Pedidos] )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = VAR __x = [__v] RETURN IF ( __x >= __media * 1.1, "g|Acima", IF ( __x >= __media * 0.9, "n|Na média", "o|Abaixo" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & [__s] & " pedidos" & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Top vendedores</div><div class='s'>Receita faturada no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[dia_semana_num], dim_data[dia_semana] ), "__v", [Receita] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( dim_data[dia_semana] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, dim_data[dia_semana_num], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & LEFT ( dim_data[dia_semana], 3 ) & "</span></div>",
+			    "", dim_data[dia_semana_num], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por dia da semana</div><div class='s'>Média do período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( dim_produto[categoria] ), "__v", [Receita] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( dim_produto[categoria] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita por categoria</div><div class='s'>Ranking de categorias de produto</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Tabela' = ```
+			VAR __t = TOPN ( 3, ADDCOLUMNS ( SUMMARIZE ( fato_vendas, fato_vendas[pedido_id], dim_data[data], dim_cliente[cliente], dim_vendedor[vendedor], fato_vendas[status] ), "__v", CALCULATE ( SUM ( fato_vendas[valor_total] ) ), "__o", INT ( dim_data[data] ) * 100000 + VALUE ( RIGHT ( fato_vendas[pedido_id], 6 ) ) ), [__o], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__o], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_vendas[pedido_id] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class=''>" & "<div class='p'><div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", "<", "‹" ), "'", "’" ) & "</div>" & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( dim_vendedor[vendedor] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & FORMAT ( dim_data[data], "dd/mm/yyyy" ) & "</td>" & "<td class='r'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</td>" & "<td class=''>" & "<span class='ch " & SWITCH ( fato_vendas[status], "Faturado", "g", "Cancelado", "r", "o" ) & "'>" & fato_vendas[status] & "</span>" & "</td>" & "</tr>", "", [__o], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Últimos pedidos</div><div class='s'>Pedidos mais recentes do período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class='m'>Pedido</th><th class=''>Cliente</th><th class='m'>Vendedor</th><th class='m'>Data</th><th class='r'>Valor</th><th class=''>Status</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Vendas Extra' = ```
+			VAR __base = ADDCOLUMNS ( VALUES ( dim_cliente[cliente] ), "__v", [Receita], "__s", [Pedidos] )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = VAR __x = [__v] RETURN IF ( __x >= __media * 1.1, "g|Acima", IF ( __x >= __media * 0.9, "n|Na média", "o|Abaixo" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( dim_cliente[cliente] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & [__s] & " pedidos" & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Top clientes</div><div class='s'>Clientes com maior receita</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Entregas] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Entregas] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg></div><div class='kb'><div class='lb'>Entregas</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Em Trânsito] + 0 RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " em trânsito" & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [% No Prazo] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [% No Prazo] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg></div><div class='kb'><div class='lb'>Entregas no prazo</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Entregas Concluídas] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " concluídas" & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [Atraso Médio (dias)] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Atraso Médio (dias)] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2 20h20z'/><path d='M12 10v4M12 17h.01'/></svg></div><div class='kb'><div class='lb'>Atraso médio</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "dias, entregas atrasadas" & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [Custo Frete] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Custo Frete] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/></svg></div><div class='kb'><div class='lb'>Custo de frete</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Frete % Receita] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & " da receita" & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(4,1fr)'>" & __k0 & __k1 & __k2 & __k3 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[data] ), "__a", CALCULATE ( [Entregas Concluídas], fato_entregas[no_prazo] = 1 ), "__b", CALCULATE ( [Entregas Concluídas], fato_entregas[no_prazo] = 0 ) ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[data], , ASC ), "__top", [__a] + [__b] )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = FORMAT ( dim_data[data], "dd/mm" )
+			    VAR __tt = " title='" & __rt & ": No prazo " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " · Com atraso " & ( VAR __f = [__b] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</span>" )
+			    RETURN "<div class='bc' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i>" & IF ( [__b] > 0, "<i class='b' style='height:" & __hb & "%'></i>" ) & __pk & "</div>",
+			    "", dim_data[data], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & FORMAT ( dim_data[data], "dd/mm" ) & "</span>", "", dim_data[data], ASC )
+			VAR __tot = SUMX ( __t, [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", CALCULATE ( [Entregas Concluídas], fato_entregas[no_prazo] = 1 ) ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Entregas diárias</div><div class='s'>Concluídas no prazo e com atraso, por data de envio</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>No prazo</span><span style='--c:#D6D6D2'>Com atraso</span></div><div class='tt'>Total no prazo <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_entregas[status_entrega] ), "__v", [Entregas] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( fato_entregas[status_entrega] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[status_entrega] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Status das entregas</div><div class='s'>Distribuição por situação</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Lista' = ```
+			VAR __base = ADDCOLUMNS ( VALUES ( fato_entregas[transportadora] ), "__v", [% No Prazo], "__s", [Entregas] )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = IF ( [__v] >= 0.8, "g|Bom", IF ( [__v] >= 0.7, "o|Atenção", "r|Crítico" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( fato_entregas[transportadora] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[transportadora] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & [__s] & " entregas" & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Transportadoras</div><div class='s'>% de entregas no prazo</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[dia_semana_num], dim_data[dia_semana] ), "__v", [% No Prazo] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( dim_data[dia_semana] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, dim_data[dia_semana_num], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0%", "pt-BR" ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & LEFT ( dim_data[dia_semana], 3 ) & "</span></div>",
+			    "", dim_data[dia_semana_num], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>No prazo por dia da semana</div><div class='s'>Dia do envio</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_entregas[uf_destino] ), "__v", [Entregas] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[uf_destino] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Entregas por UF de destino</div><div class='s'>Top estados</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Tabela' = ```
+			VAR __t = TOPN ( 3, ADDCOLUMNS ( SUMMARIZE ( FILTER ( fato_entregas, fato_entregas[dias_atraso] > 0 ), fato_entregas[entrega_id], fato_entregas[pedido_id], fato_entregas[transportadora], fato_entregas[uf_destino], dim_data[data], fato_entregas[dias_atraso] ), "__o", INT ( dim_data[data] ) * 100000 + VALUE ( RIGHT ( fato_entregas[entrega_id], 5 ) ) ), [__o], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__o], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[entrega_id] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[pedido_id] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class=''>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[transportadora] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & fato_entregas[uf_destino] & "</td>" & "<td class='m'>" & FORMAT ( dim_data[data], "dd/mm/yyyy" ) & "</td>" & "<td class=''>" & "<span class='ch " & IF ( fato_entregas[dias_atraso] >= 5, "r", IF ( fato_entregas[dias_atraso] >= 2, "o", "n" ) ) & "'>" & fato_entregas[dias_atraso] & IF ( fato_entregas[dias_atraso] = 1, " dia", " dias" ) & "</span>" & "</td>" & "</tr>", "", [__o], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Entregas com atraso</div><div class='s'>Envios mais recentes entregues fora do prazo</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class='m'>Entrega</th><th class='m'>Pedido</th><th class=''>Transportadora</th><th class='m'>UF</th><th class='m'>Envio</th><th class=''>Atraso</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Logistica Extra' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_entregas[transportadora] ), "__v", [Custo Frete] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_entregas[transportadora] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Custo de frete por transportadora</div><div class='s'>Valor total de frete</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Receita Realizada] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita Realizada] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></div><div class='kb'><div class='lb'>Receita realizada</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "lançamentos de receita" & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [Despesa Realizada] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Despesa Realizada] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/></svg></div><div class='kb'><div class='lb'>Despesa realizada</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Orçado " & ( VAR __f = [Despesa Orçada] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [Resultado] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Resultado] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M14.5 9.3c-.4-.8-1.3-1.3-2.5-1.3-1.5 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 4 0 1.1-1 1.9-2.5 1.9-1.2 0-2.1-.5-2.5-1.3M12 6.5V8M12 16v1.5'/></svg></div><div class='kb'><div class='lb'>Resultado</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Margem " & ( VAR __f = [Margem %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [Valor em Atraso] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Valor em Atraso] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2 20h20z'/><path d='M12 10v4M12 17h.01'/></svg></div><div class='kb'><div class='lb'>Valor em atraso</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Desvio do orçamento " & ( VAR __f = [Desvio Orçamento Despesa %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(4,1fr)'>" & __k0 & __k1 & __k2 & __k3 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[data] ), "__a", [Receita Realizada], "__b", [Despesa Realizada] ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[data], , ASC ), "__top", MAX ( [__a], [__b] ) )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = FORMAT ( dim_data[data], "dd/mm" )
+			    VAR __tt = " title='" & __rt & ": Receita " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & " · Despesa " & ( VAR __f = [__b] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</span>" )
+			    RETURN "<div class='bc pr' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i><i class='b' style='height:" & __hb & "%'></i>" & __pk & "</div>",
+			    "", dim_data[data], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & FORMAT ( dim_data[data], "dd/mm" ) & "</span>", "", dim_data[data], ASC )
+			VAR __tot = SUMX ( __t, [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Receita Realizada] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Receita x despesa</div><div class='s'>Valores realizados por dia</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>Receita</span><span style='--c:#A1A1AA'>Despesa</span></div><div class='tt'>Total receita <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_financeiro[categoria] ), "__v", [Despesa Realizada] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[categoria] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[categoria] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Despesa por categoria</div><div class='s'>Composição das despesas realizadas</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Lista' = ```
+			VAR __base = ADDCOLUMNS ( VALUES ( fato_financeiro[status] ), "__v", CALCULATE ( SUM ( fato_financeiro[valor_realizado] ) ), "__s", CALCULATE ( COUNTROWS ( fato_financeiro ) ) )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = SWITCH ( fato_financeiro[status], "Pago", "g|Pago", "Pendente", "o|Pendente", "Atrasado", "r|Atrasado", "n|" & fato_financeiro[status] )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & [__k] & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[status] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & [__s] & " lançamentos" & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Lançamentos por status</div><div class='s'>Valor realizado por situação</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[dia_semana_num], dim_data[dia_semana] ), "__v", [Despesa Realizada] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( dim_data[dia_semana] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, dim_data[dia_semana_num], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & LEFT ( dim_data[dia_semana], 3 ) & "</span></div>",
+			    "", dim_data[dia_semana_num], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Despesa por dia da semana</div><div class='s'>Data do lançamento</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_financeiro[centro_custo] ), "__v", [Despesa Realizada] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[centro_custo] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Despesa por centro de custo</div><div class='s'>Ranking de centros de custo</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Tabela' = ```
+			VAR __t = TOPN ( 3, ADDCOLUMNS ( SUMMARIZE ( FILTER ( fato_financeiro, fato_financeiro[status] <> "Pago" ), dim_data[data], fato_financeiro[tipo], fato_financeiro[centro_custo], fato_financeiro[categoria], fato_financeiro[forma_pagamento], fato_financeiro[status] ), "__v", CALCULATE ( SUM ( fato_financeiro[valor_realizado] ) ), "__o", INT ( dim_data[data] ) * 1000000 + CALCULATE ( SUM ( fato_financeiro[valor_realizado] ) ) / 1000 ), [__o], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__o], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class='m'>" & FORMAT ( dim_data[data], "dd/mm/yyyy" ) & "</td>" & "<td class='m'>" & fato_financeiro[tipo] & "</td>" & "<td class=''>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[centro_custo] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[categoria] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[forma_pagamento] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='r'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</td>" & "<td class=''>" & "<span class='ch " & IF ( fato_financeiro[status] = "Atrasado", "r", "o" ) & "'>" & fato_financeiro[status] & "</span>" & "</td>" & "</tr>", "", [__o], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Pendentes e em atraso</div><div class='s'>Lançamentos mais recentes ainda não pagos</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class='m'>Data</th><th class='m'>Tipo</th><th class=''>Centro de custo</th><th class='m'>Categoria</th><th class='m'>Pagamento</th><th class='r'>Valor</th><th class=''>Status</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Financeiro Extra' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_financeiro[forma_pagamento] ), "__v", [Despesa Realizada] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_financeiro[forma_pagamento] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Despesa por forma de pagamento</div><div class='s'>Valor realizado</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Headcount] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Headcount] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg></div><div class='kb'><div class='lb'>Headcount</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Admissões] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " admissões no período" & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [Folha Mensal] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Folha Mensal] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/></svg></div><div class='kb'><div class='lb'>Folha mensal</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "salários do último mês" & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [Turnover %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Turnover %] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg></div><div class='kb'><div class='lb'>Turnover</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Desligamentos] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " desligamentos" & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [Nota Média Avaliação] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.00", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Nota Média Avaliação] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 3 1.1-6.2L3 9.7l6.2-.9z'/></svg></div><div class='kb'><div class='lb'>Nota média</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Horas Extras] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " horas extras" & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(4,1fr)'>" & __k0 & __k1 & __k2 & __k3 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes], dim_data[nome_mes] ), "__a", [Headcount], "__b", BLANK () ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[ano_mes], , ASC ), "__top", MAX ( [__a], [__b] ) )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = LEFT ( dim_data[nome_mes], 3 )
+			    VAR __tt = " title='" & __rt & ": Headcount " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "" & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</span>" )
+			    RETURN "<div class='bc' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i>" & IF ( [__b] > 0, "<i class='b' style='height:" & __hb & "%'></i>" ) & __pk & "</div>",
+			    "", dim_data[ano_mes], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & LEFT ( dim_data[nome_mes], 3 ) & "</span>", "", dim_data[ano_mes], ASC )
+			VAR __tot = MAXX ( TOPN ( 1, __t, dim_data[ano_mes], DESC ), [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Headcount] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Quadro de pessoal</div><div class='s'>Headcount no fim de cada mês</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>Headcount</span></div><div class='tt'>Atual <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_rh[departamento] ), "__v", [Headcount] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( fato_rh[departamento] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[departamento] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Headcount por departamento</div><div class='s'>Distribuição do quadro atual</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Lista' = ```
+			VAR __base = ADDCOLUMNS ( SUMMARIZE ( fato_rh, fato_rh[nome], fato_rh[cargo] ), "__v", CALCULATE ( SUM ( fato_rh[horas_extras] ) ) )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = VAR __x = [__v] RETURN IF ( __x >= __media * 1.1, "o|Acima", IF ( __x >= __media * 0.9, "n|Na média", "g|Abaixo" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( fato_rh[nome] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[nome] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[cargo] & "", "<", "‹" ), "'", "’" ) & "</small></div>"
+			        & "<div class='md'>" & [__v] & " h" & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Mais horas extras</div><div class='s'>Colaboradores no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( fato_rh[departamento] ), "__v", [Total de Faltas] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( fato_rh[departamento] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, fato_rh[departamento], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & fato_rh[departamento] & "</span></div>",
+			    "", fato_rh[departamento], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Faltas por departamento</div><div class='s'>Total de faltas no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_rh[departamento] ), "__v", [Folha Mensal] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[departamento] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Folha por departamento</div><div class='s'>Salários do último mês</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Tabela' = ```
+			VAR __t = TOPN ( 3, ADDCOLUMNS ( SUMMARIZE ( fato_rh, fato_rh[nome], fato_rh[cargo], fato_rh[departamento] ), "__v", CALCULATE ( AVERAGE ( fato_rh[nota_avaliacao] ) ), "__h", CALCULATE ( SUM ( fato_rh[horas_extras] ) ), "__f", CALCULATE ( SUM ( fato_rh[faltas] ) ), "__o", CALCULATE ( AVERAGE ( fato_rh[nota_avaliacao] ) ) * 100000 + CALCULATE ( SUM ( fato_rh[horas_extras] ) ) ), [__o], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__o], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class=''>" & "<div class='p'><div class='av'>" & ( VAR __nm = TRIM ( SUBSTITUTE ( SUBSTITUTE ( fato_rh[nome] & "", " - ", " " ), "|", "" ) ) VAR __ult = PATHITEMREVERSE ( SUBSTITUTE ( __nm, " ", "|" ), 1 ) RETURN UPPER ( LEFT ( __nm, 1 ) & IF ( __ult <> __nm, LEFT ( __ult, 1 ) ) ) ) & "</div>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[nome] & "", "<", "‹" ), "'", "’" ) & "</div>" & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[cargo] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[departamento] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='r'>" & [__h] & " h" & "</td>" & "<td class='r'>" & [__f] & "</td>" & "<td class=''>" & "<span class='ch " & IF ( [__v] >= 4.5, "g", IF ( [__v] >= 3.5, "n", "o" ) ) & "'>" & FORMAT ( [__v], "0.0", "pt-BR" ) & "</span>" & "</td>" & "</tr>", "", [__o], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Destaques da avaliação</div><div class='s'>Maiores notas médias no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class=''>Colaborador</th><th class='m'>Cargo</th><th class='m'>Departamento</th><th class='r'>Horas extras</th><th class='r'>Faltas</th><th class=''>Nota</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html RH Extra' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_rh[departamento] ), "__v", [Turnover %] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_rh[departamento] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Turnover por departamento</div><div class='s'>Desligamentos sobre o quadro</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing KPIs' = ```
+			VAR __k0 =
+			    VAR __vv = ( VAR __f = [Investimento Total] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Investimento Total] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:0ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/></svg></div><div class='kb'><div class='lb'>Investimento</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "em mídia paga" & "</div></div></div>"
+
+			VAR __k1 =
+			    VAR __vv = ( VAR __f = [Total de Leads] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Total de Leads] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:90ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></svg></div><div class='kb'><div class='lb'>Leads</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & ( VAR __f = [Conversões] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " conversões" & "</div></div></div>"
+
+			VAR __k2 =
+			    VAR __vv = ( VAR __f = [CPL] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [CPL] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> TRUE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:180ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M14.5 9.3c-.4-.8-1.3-1.3-2.5-1.3-1.5 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 4 0 1.1-1 1.9-2.5 1.9-1.2 0-2.1-.5-2.5-1.3M12 6.5V8M12 16v1.5'/></svg></div><div class='kb'><div class='lb'>Custo por lead</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "CTR " & ( VAR __f = [CTR %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			VAR __k3 =
+			    VAR __vv = ( VAR __f = [ROAS] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.00", "pt-BR" ) ) )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [ROAS] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			    RETURN "<div class='kc' style='animation-delay:270ms'><div class='ic'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/></svg></div><div class='kb'><div class='lb'>ROAS</div>"
+			        & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & "Conversão " & ( VAR __f = [Taxa de Conversão %] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</div></div></div>"
+
+			RETURN "<div class='kpis' style='grid-template-columns:repeat(4,1fr)'>" & __k0 & __k1 & __k2 & __k3 & "</div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Colunas' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[data] ), "__a", [Conversões], "__b", [Total de Leads] - [Conversões] ), NOT ( ISBLANK ( [__a] ) && ISBLANK ( [__b] ) ) )
+			VAR __n = COUNTROWS ( __t )
+			VAR __r = ADDCOLUMNS ( __t, "__i", RANKX ( __t, dim_data[data], , ASC ), "__top", [__a] + [__b] )
+			VAR __mx = MAXX ( __r, [__top] ) * 1.12
+			VAR __mxv = MAXX ( __r, [__top] )
+			VAR __passo = MAX ( 1, ROUNDUP ( __n / 7, 0 ) )
+			VAR __bars = CONCATENATEX ( __r,
+			    VAR __ha = FORMAT ( DIVIDE ( [__a], __mx ) * 100, "0.0", "en-US" )
+			    VAR __hb = FORMAT ( DIVIDE ( [__b], __mx ) * 100, "0.0", "en-US" )
+			    VAR __d = MIN ( [__i] * 14, 900 )
+			    VAR __rt = FORMAT ( dim_data[data], "dd/mm" )
+			    VAR __tt = " title='" & __rt & ": Convertidos " & ( VAR __f = [__a] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " · Demais leads " & ( VAR __f = [__b] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "'"
+			    VAR __pk = IF ( [__top] = __mxv, "<span class='pk' style='bottom:" & FORMAT ( DIVIDE ( [__top], __mx ) * 100, "0.0", "en-US" ) & "%'>" & ( VAR __f = [__top] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</span>" )
+			    RETURN "<div class='bc' style='animation-delay:" & __d & "ms'" & __tt & "><i class='a' style='height:" & __ha & "%'></i>" & IF ( [__b] > 0, "<i class='b' style='height:" & __hb & "%'></i>" ) & __pk & "</div>",
+			    "", dim_data[data], ASC )
+			VAR __xs = CONCATENATEX ( FILTER ( __r, MOD ( [__i] - 1, __passo ) = 0 || [__i] = __n ), "<span>" & FORMAT ( dim_data[data], "dd/mm" ) & "</span>", "", dim_data[data], ASC )
+			VAR __tot = SUMX ( __t, [__a] )
+
+			    VAR __dm = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dim_data, dim_data[ano_mes] ), "__dv", [Conversões] ), NOT ISBLANK ( [__dv] ) )
+			    VAR __du = MAXX ( __dm, dim_data[ano_mes] )
+			    VAR __da = MAXX ( FILTER ( __dm, dim_data[ano_mes] < __du ), dim_data[ano_mes] )
+			    VAR __dvu = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __du ), [__dv] )
+			    VAR __dva = MAXX ( FILTER ( __dm, dim_data[ano_mes] = __da ), [__dv] )
+			    VAR __dd = IF ( NOT ISBLANK ( __da ) && __dva <> 0, DIVIDE ( __dvu - __dva, ABS ( __dva ) ) )
+			    VAR __chip = IF ( ISBLANK ( __dd ), "", "<span class='ch " & IF ( ( __dd >= 0 ) <> FALSE (), "g", "r" ) & "'>"
+			        & IF ( __dd >= 0, "↑ ", "↓ " ) & FORMAT ( ABS ( __dd ), "0.0%", "pt-BR" ) & "</span>" )
+
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Leads diários</div><div class='s'>Convertidos e demais leads por dia</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='cw'><div class='ya'><span>" & ( VAR __f = __mx RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx * 2 / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>" & ( VAR __f = __mx / 3 RETURN IF ( ISBLANK ( __f ), "–", IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) ) & "</span><span>0</span></div>"
+			        & "<div class='pl'><div class='bx'><div class='bars' style='justify-content:center;--mw:" & IF ( __n <= 6, "90rem", "none" ) & ";--gap:" & IF ( __n > 40, "2rem", IF ( __n > 15, "4rem", "40rem" ) ) & "'>" & __bars & "</div></div><div class='xa" & IF ( __n <= 6, " c' style='--mw:90rem;gap:40rem", "" ) & "'>" & __xs & "</div></div></div>"
+			        & "<div class='ft'><div class='lg'><span style='--c:#18181B'>Convertidos</span><span style='--c:#D6D6D2'>Demais leads</span></div><div class='tt'>Total convertidos <b>" & ( VAR __f = __tot RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b>" & __chip & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Donut' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( dim_campanha[canal] ), "__v", [Investimento Total] ), [__v] > 0 )
+			VAR __tot = SUMX ( __t, [__v] )
+			VAR __r = ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) )
+			VAR __c = ADDCOLUMNS ( __r, "__p", [__v] / __tot * 100,
+			    "__o", VAR __kk = [__k] RETURN SUMX ( FILTER ( __r, [__k] < __kk ), [__v] ) / __tot * 100, "__cor", SWITCH ( TRUE (), [__k] = 1, "#18181B", [__k] = 2, "#52525B", [__k] = 3, "#A1A1AA", [__k] = 4, "#D4D4D8", "#E7E7E4" ) )
+			VAR __seg = CONCATENATEX ( __c,
+			    "<circle class='sg' r='15.9155' cx='21' cy='21' fill='none' stroke='" & [__cor] & "' stroke-width='5' stroke-linecap='round' stroke-dasharray='"
+			        & FORMAT ( MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" ) & " " & FORMAT ( 100 - MAX ( [__p] - 3.2, 0.2 ), "0.00", "en-US" )
+			        & "' stroke-dashoffset='" & FORMAT ( 25 - [__o] - 1.6, "0.00", "en-US" ) & "' style='animation-delay:" & [__k] * 120 & "ms'/>", "", [__k], ASC )
+			VAR __lider = MAXX ( FILTER ( __c, [__k] = 1 ), [__p] )
+			VAR __nlider = MAXX ( FILTER ( __c, [__k] = 1 ), SUBSTITUTE ( SUBSTITUTE ( dim_campanha[canal] & "", "<", "‹" ), "'", "’" ) )
+			VAR __leg = CONCATENATEX ( TOPN ( 4, __c, [__k], ASC ),
+			    "<div style='animation-delay:" & 300 + [__k] * 90 & "ms'><i style='background:" & [__cor] & "'></i><b>" & FORMAT ( [__p] / 100, "0%", "pt-BR" )
+			        & "</b><span>" & SUBSTITUTE ( SUBSTITUTE ( dim_campanha[canal] & "", "<", "‹" ), "'", "’" ) & "</span><em>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</em></div>", "", [__k], ASC )
+			RETURN
+			    "<div class='root'>" & "<div class='hd'><div><div class='t'>Investimento por canal</div><div class='s'>Distribuição da verba de mídia</div></div>" & "" & "<div class='dots'>···</div></div>"
+			        & "<div class='dn'><div class='dw'><svg viewBox='0 0 42 42'><circle r='15.9155' cx='21' cy='21' fill='none' stroke='#F1F1EF' stroke-width='5'/>" & __seg & "</svg>"
+			        & "<div class='ct'><b>" & FORMAT ( __lider / 100, "0%", "pt-BR" ) & "</b><span>" & __nlider & "</span></div></div>"
+			        & "<div class='lgd'>" & __leg & "</div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Lista' = ```
+			VAR __base = FILTER ( ADDCOLUMNS ( VALUES ( dim_campanha[canal] ), "__v", [Total de Leads], "__c", [CPL] ), NOT ISBLANK ( dim_campanha[canal] ) )
+			VAR __t = TOPN ( 3, __base, [__v], DESC )
+			VAR __media = AVERAGEX ( __base, [__v] )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__v], , DESC ) ),
+			    VAR __ch = VAR __x = [__c] VAR __mc = AVERAGEX ( __base, [__c] ) RETURN IF ( __x <= __mc * 0.9, "g|Eficiente", IF ( __x <= __mc * 1.1, "n|Na média", "o|Caro" ) )
+			    RETURN "<div class='lr' style='animation-delay:" & [__k] * 80 & "ms'>" & "<div class='av'>" & [__k] & "</div>" & "<div class='nm'><div>" & SUBSTITUTE ( SUBSTITUTE ( dim_campanha[canal] & "", "<", "‹" ), "'", "’" ) & "</div><small>" & "CPL " & ( VAR __f = [__c] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</small></div>"
+			        & "<div class='md'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & " leads" & "</div><span class='ch " & LEFT ( __ch, 1 ) & "'>" & MID ( __ch, 3, 40 ) & "</span></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Canais</div><div class='s'>Leads e custo por lead</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ls'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Semana' = ```
+			VAR __t = FILTER ( ADDCOLUMNS ( VALUES ( dim_campanha[canal] ), "__v", [CTR %] ), NOT ISBLANK ( [__v] ) && NOT ISBLANK ( dim_campanha[canal] ) )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __cols = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, dim_campanha[canal], , ASC )
+			    RETURN "<div class='cq' style='animation-delay:" & __k * 70 & "ms'><span class='v'>" & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "0.0%", "pt-BR" ) ) ) & "</span><div class='bar' style='height:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 72 + 6, "0.0", "en-US" ) & "%;animation-delay:" & __k * 70 & "ms'><i class='b'></i><i class='a' style='flex:1'></i></div><span class='n'>" & dim_campanha[canal] & "</span></div>",
+			    "", dim_campanha[canal], ASC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>CTR por canal</div><div class='s'>Cliques sobre impressões</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='cc'>" & __cols & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Dist' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( fato_marketing[regiao] ), "__v", [Total de Leads] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( fato_marketing[regiao] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Leads por região</div><div class='s'>Origem geográfica</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Tabela' = ```
+			VAR __t = TOPN ( 4, ADDCOLUMNS ( SUMMARIZE ( fato_marketing, dim_campanha[campanha], dim_campanha[canal] ), "__i", [Investimento Total], "__l", [Total de Leads], "__c", [Conversões], "__p", [CPL] ), [__l], DESC )
+			VAR __rows = CONCATENATEX ( ADDCOLUMNS ( __t, "__k", RANKX ( __t, [__l], , DESC, Dense ) ),
+			    "<tr style='animation-delay:" & [__k] * 60 & "ms'>" & "<td class=''>" & SUBSTITUTE ( SUBSTITUTE ( dim_campanha[campanha] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='m'>" & SUBSTITUTE ( SUBSTITUTE ( dim_campanha[canal] & "", "<", "‹" ), "'", "’" ) & "</td>" & "<td class='r'>" & ( VAR __f = [__i] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</td>" & "<td class='r'>" & ( VAR __f = [__l] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</td>" & "<td class='r'>" & ( VAR __f = [__c] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</td>" & "<td class='r'>" & "<span class='ch n'>" & ( VAR __f = [__p] RETURN IF ( ISBLANK ( __f ), "–", IF ( __f < 0, "-", "" ) & "R$ " & IF ( ABS ( __f ) >= 1000000, FORMAT ( ABS ( __f ) / 1000000, "#,0.0", "pt-BR" ) & " mi", IF ( ABS ( __f ) >= 1000, FORMAT ( ABS ( __f ) / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( ABS ( __f ), "#,0", "pt-BR" ) ) ) ) ) & "</span>" & "</td>" & "</tr>", "", [__l], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Campanhas</div><div class='s'>Desempenho por campanha no período</div></div>" & "" & "<div class='dots'>···</div></div>" & "<table class='tb'><tr><th class=''>Campanha</th><th class='m'>Canal</th><th class='r'>Investimento</th><th class='r'>Leads</th><th class='r'>Conversões</th><th class='r'>CPL</th></tr>" & __rows & "</table></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Marketing Extra' = ```
+			VAR __all = FILTER ( ADDCOLUMNS ( VALUES ( dim_campanha[canal] ), "__v", [Conversões] ), NOT ISBLANK ( [__v] ) && [__v] > 0 )
+			VAR __tot = SUMX ( __all, [__v] )
+			VAR __t = TOPN ( 4, __all, [__v], DESC )
+			VAR __mx = MAXX ( __t, [__v] )
+			VAR __rows = CONCATENATEX ( __t,
+			    VAR __k = RANKX ( __t, [__v], , DESC )
+			    RETURN "<div class='dr' style='animation-delay:" & __k * 70 & "ms'><span>" & SUBSTITUTE ( SUBSTITUTE ( dim_campanha[canal] & "", "<", "‹" ), "'", "’" ) & "</span><div class='tk'><div class='fl' style='width:"
+			        & FORMAT ( DIVIDE ( [__v], __mx ) * 100, "0.0", "en-US" ) & "%;animation-delay:" & 150 + __k * 70 & "ms;opacity:" & IF ( __k <= 2, "1", ".55" ) & "'></div></div><b>"
+			        & ( VAR __f = [__v] RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "#,0", "pt-BR" ) ) ) & "</b><em>" & FORMAT ( DIVIDE ( [__v], __tot ), "0%", "pt-BR" ) & "</em></div>",
+			    "", [__v], DESC )
+			RETURN "<div class='root'>" & "<div class='hd'><div><div class='t'>Conversões por canal</div><div class='s'>Leads convertidos</div></div>" & "" & "<div class='dots'>···</div></div>" & "<div class='ds'>" & __rows & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu Geral' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it on' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho Geral' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>Visão geral</h1><p>Resumo das cinco áreas da Aurora</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu Vendas' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it on' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho Vendas' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>Vendas</h1><p>Receita, pedidos, canais e equipe comercial</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu Logistica' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it on' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho Logistica' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>Logística</h1><p>Entregas, prazos e transportadoras</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu Financeiro' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it on' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho Financeiro' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>Financeiro</h1><p>Receitas, despesas, orçamento e pendências</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu RH' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it on' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho RH' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>RH</h1><p>Quadro de pessoal, folha e avaliação</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Menu Marketing' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
+			RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
+			    & "<div class='sc' style='top:9.556%'>GERAL</div><div class='sc' style='top:18.000%'>ÁREAS</div>"
+			    & "<div class='it' style='top:12.000%;height:4.000%;animation-delay:0ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/></svg><span>Visão geral</span></div><div class='it' style='top:20.444%;height:4.000%;animation-delay:50ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='20' r='1.4'/><circle cx='18' cy='20' r='1.4'/><path d='M2 3h3l2.4 11.2a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L21 7H6'/></svg><span>Vendas</span><span class='cv'>›</span></div><div class='it' style='top:25.111%;height:4.000%;animation-delay:100ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='18' r='2'/></svg><span>Logística</span><span class='cv'>›</span></div><div class='it' style='top:29.778%;height:4.000%;animation-delay:150ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h13v4'/><path d='M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z'/><circle cx='16' cy='14' r='1'/></svg><span>Financeiro</span><span class='cv'>›</span></div><div class='it' style='top:34.444%;height:4.000%;animation-delay:200ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3.5 5.8'/></svg><span>RH</span><span class='cv'>›</span></div><div class='it on' style='top:39.111%;height:4.000%;animation-delay:250ms'><svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10v4h4l8 5V5l-8 5z'/><path d='M18.5 9a4 4 0 0 1 0 6'/></svg><span>Marketing</span><span class='cv'>›</span></div>"
+			    & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
+			    & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
+			    & "<small>Última carga: " & FORMAT ( __dt, "dd mmm yyyy", "pt-BR" ) & "</small></div>"
+			    & "<div class='us'><div class='av'>GA</div><div><b>Gerência</b><small>Aurora Data Hub</small></div></div></div>"
+			```
+		displayFolder: HTML
+
+	measure 'Html Cabecalho Marketing' = ```
+			VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )
+			RETURN "<div class='hb'><div><h1>Marketing</h1><p>Investimento, leads e campanhas</p></div>"
+			    & "<div class='pill'><span class='dt'></span>Atualizado · dados até " & FORMAT ( __dt, "mmm/yyyy", "pt-BR" ) & "</div></div>"
+			```
+		displayFolder: HTML
+
+	column Coluna
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Coluna]
+
+	partition _Html = calculated
+		mode: import
+		source = ROW ( "Coluna", 1 )
