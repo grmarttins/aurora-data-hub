@@ -1,5 +1,9 @@
 # Aurora Data Hub: instruções para o Claude
 
+## Commits
+
+- **Nunca** incluir `Co-Authored-By: Claude`, "Generated with Claude Code" ou qualquer marca de autoria do Claude em commits ou PRs. A autoria é só do dono do repositório.
+
 ## Tutorial vivo (`tutorial.md`)
 
 - O `tutorial.md`, na raiz, é o passo a passo para recriar o ambiente do zero (Azure + Fabric) num projeto futuro.
@@ -16,3 +20,4 @@
   - ☁️ Azure · 🧵 Fabric · 🐙 GitHub · 💻 terminal/local
   - ✅ resultado esperado / conferência · ⚠️ atenção · 💰 custo · ⏸️ pausar/retomar · 🛠️ solução de problema
 - Use tabelas para formulários (campo → valor).
+- **Todo valor pedido num passo (URL, chave, ID, nome de servidor, etc.) vem com onde encontrá-lo**, no formato de caminho. Ex.: "URL: ☁️ **Contas de armazenamento → `<conta>` → Configurações → Pontos de extremidade → Data Lake Storage**". Nunca pedir um valor sem dizer de onde ele sai.

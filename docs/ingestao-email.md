@@ -151,7 +151,7 @@ A expressão pega o texto entre o segundo `[` e o `]` seguinte, passa para minú
 | Campo | Valor |
 |---|---|
 | Nome da conta de armazenamento | *Usar configurações de conexão* |
-| Caminho da pasta | digite `/entrada-email/` e insira ⚡ **Saídas** da ação `setor` |
+| Caminho da pasta | digite `/entrada-email/` e insira **fx** `outputs('setor')` (clicar em ⚡ `setor` nesse campo pode não funcionar) |
 | Nome do blob | ⚡ **Nome dos anexos**, ou **fx** `items('Para_cada')?['Name']` |
 | Conteúdo do blob | ⚡ **Conteúdo dos anexos**, ou **fx** `base64ToBinary(items('Para_cada')?['ContentBytes'])` |
 
