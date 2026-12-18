@@ -1,0 +1,101 @@
+/// Lançamentos financeiros: receitas e despesas, valor orçado e valor realizado, por centro de custo.
+table fato_financeiro
+	lineageTag: 6b53a0a7-546b-4c91-b4e1-f34657fc7e2b
+	sourceLineageTag: [gold].[fato_financeiro]
+
+	column data_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9736f931-55af-497f-80cc-3fb88231c6f9
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfa98837-e2a1-4854-9b18-ed8a95e2f583
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo
+		dataType: string
+		lineageTag: d4790e2b-2134-4286-a6db-61a8d6b9a0ee
+		sourceLineageTag: tipo
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column centro_custo
+		dataType: string
+		lineageTag: d2fdb340-ac3e-4a48-a7d1-992ef7cb4faa
+		sourceLineageTag: centro_custo
+		summarizeBy: none
+		sourceColumn: centro_custo
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 484b6245-7814-4e20-b167-e4d2822f3be1
+		sourceLineageTag: categoria
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column forma_pagamento
+		dataType: string
+		lineageTag: caa3e676-50d5-4d2d-9f4f-bb4befdf2058
+		sourceLineageTag: forma_pagamento
+		summarizeBy: none
+		sourceColumn: forma_pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: dfc6eb14-b21c-49d2-87da-de678c6e44f3
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_orcado
+		dataType: double
+		lineageTag: e7f2f7cf-a3e0-4b0e-9eb5-0cca83fbb5af
+		sourceLineageTag: valor_orcado
+		summarizeBy: sum
+		sourceColumn: valor_orcado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_realizado
+		dataType: double
+		lineageTag: 166c30b0-0f67-4c05-9774-e0df8e1f3120
+		sourceLineageTag: valor_realizado
+		summarizeBy: sum
+		sourceColumn: valor_realizado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fato_financeiro = entity
+		mode: directLake
+		source
+			entityName: fato_financeiro
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

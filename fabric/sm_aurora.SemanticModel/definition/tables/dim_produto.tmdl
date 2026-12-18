@@ -1,0 +1,41 @@
+/// Produtos vendidos, com a categoria.
+table dim_produto
+	lineageTag: 928c15c6-e4f4-4920-bd5a-08821e0868de
+	sourceLineageTag: [gold].[dim_produto]
+
+	column produto_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f0ff5134-2205-4dd5-8780-4e77da842d62
+		sourceLineageTag: produto_key
+		summarizeBy: none
+		sourceColumn: produto_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column produto
+		dataType: string
+		lineageTag: f7f98988-20ff-414a-aa25-429edca828bc
+		sourceLineageTag: produto
+		summarizeBy: none
+		sourceColumn: produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 56ea3171-021b-463a-af69-88404fc8e47a
+		sourceLineageTag: categoria
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_produto = entity
+		mode: directLake
+		source
+			entityName: dim_produto
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

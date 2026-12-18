@@ -1,0 +1,32 @@
+/// Clientes que compram da Aurora.
+table dim_cliente
+	lineageTag: d3cb1363-db61-4712-8ab8-2cd7a0176484
+	sourceLineageTag: [gold].[dim_cliente]
+
+	column cliente_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cdf8ae58-e044-4dcb-8605-2b9122ce0fd5
+		sourceLineageTag: cliente_key
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliente
+		dataType: string
+		lineageTag: e857cecb-1bf7-4ea6-9402-3e3bff5b318b
+		sourceLineageTag: cliente
+		summarizeBy: none
+		sourceColumn: cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_cliente = entity
+		mode: directLake
+		source
+			entityName: dim_cliente
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

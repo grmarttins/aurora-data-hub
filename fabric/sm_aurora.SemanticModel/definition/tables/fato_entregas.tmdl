@@ -1,0 +1,143 @@
+/// Entregas dos pedidos: transportadora, prazo, atraso, peso e custo de frete.
+table fato_entregas
+	lineageTag: 5d999921-c52d-4a83-9dd3-c3649f6bbe6b
+	sourceLineageTag: [gold].[fato_entregas]
+
+	column entrega_id
+		dataType: string
+		lineageTag: e00324e6-0481-411d-b275-c9022ab7790f
+		sourceLineageTag: entrega_id
+		summarizeBy: none
+		sourceColumn: entrega_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedido_id
+		dataType: string
+		lineageTag: faafcee3-a6a8-4bfe-ae67-a6f86bc3f8a0
+		sourceLineageTag: pedido_id
+		summarizeBy: none
+		sourceColumn: pedido_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_envio_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d05ebd7e-4c7c-4f79-97ea-8ee3470b6670
+		sourceLineageTag: data_envio_key
+		summarizeBy: none
+		sourceColumn: data_envio_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_prevista_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cc13a31e-a5fe-4e03-bcf5-aa5400fe736c
+		sourceLineageTag: data_prevista_key
+		summarizeBy: none
+		sourceColumn: data_prevista_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_entrega_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07efdd51-363d-45be-98f9-ea6241fdb8e7
+		sourceLineageTag: data_entrega_key
+		summarizeBy: none
+		sourceColumn: data_entrega_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f84a9c14-58df-4f6f-aaa1-dc18cdd73607
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf_destino
+		dataType: string
+		lineageTag: 5cc9cfe9-5ca1-4a36-91d3-9892141c6c29
+		sourceLineageTag: uf_destino
+		summarizeBy: none
+		sourceColumn: uf_destino
+
+		annotation SummarizationSetBy = Automatic
+
+	column transportadora
+		dataType: string
+		lineageTag: 81623a1d-14b4-4e26-a3d5-f247f4944045
+		sourceLineageTag: transportadora
+		summarizeBy: none
+		sourceColumn: transportadora
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_entrega
+		dataType: string
+		lineageTag: 213477df-a439-4125-b5db-558e1d1ea42c
+		sourceLineageTag: status_entrega
+		summarizeBy: none
+		sourceColumn: status_entrega
+
+		annotation SummarizationSetBy = Automatic
+
+	column peso_kg
+		dataType: double
+		lineageTag: 3c82aee1-5104-4871-ae77-24c786aa570a
+		sourceLineageTag: peso_kg
+		summarizeBy: sum
+		sourceColumn: peso_kg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column custo_frete
+		dataType: double
+		lineageTag: 77c93334-32fc-499f-a358-4a1b286b80d3
+		sourceLineageTag: custo_frete
+		summarizeBy: sum
+		sourceColumn: custo_frete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dias_atraso
+		dataType: int64
+		formatString: 0
+		lineageTag: 725d3f4f-5fc7-47e2-8eb1-7caf59122db3
+		sourceLineageTag: dias_atraso
+		summarizeBy: sum
+		sourceColumn: dias_atraso
+
+		annotation SummarizationSetBy = Automatic
+
+	column no_prazo
+		dataType: int64
+		formatString: 0
+		lineageTag: e8a12c4b-a72f-48e3-8dff-f3778787dfc8
+		sourceLineageTag: no_prazo
+		summarizeBy: sum
+		sourceColumn: no_prazo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_entregas = entity
+		mode: directLake
+		source
+			entityName: fato_entregas
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

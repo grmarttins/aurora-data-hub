@@ -1,0 +1,124 @@
+/// Calendário: datas com ano, trimestre, mês, dia e dia da semana.
+table dim_data
+	lineageTag: d50aec7a-28bd-43e3-a955-02723bdfa303
+	sourceLineageTag: [gold].[dim_data]
+	dataCategory: Time
+
+	column data_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4888c577-7225-42c1-996e-f6816c9d9e53
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		isKey
+		formatString: General Date
+		lineageTag: 0c54099f-d727-4f23-9ca2-b0cb8d480855
+		sourceLineageTag: data
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: d9aa8467-63ad-42e1-ab80-ad33132d506a
+		sourceLineageTag: ano
+		summarizeBy: sum
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d5b48ff-f817-4ee5-8a0f-21e73becdf8d
+		sourceLineageTag: trimestre
+		summarizeBy: sum
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: e8f8d577-8230-494a-b626-e30791696113
+		sourceLineageTag: mes
+		summarizeBy: sum
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_mes
+		dataType: string
+		lineageTag: 499bbe7e-1afe-4fb1-84dd-7d8e848402a3
+		sourceLineageTag: nome_mes
+		summarizeBy: none
+		sourceColumn: nome_mes
+		sortByColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano_mes
+		dataType: string
+		lineageTag: 961f9962-bb31-4684-a5dc-ae5474c031d5
+		sourceLineageTag: ano_mes
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia
+		dataType: int64
+		formatString: 0
+		lineageTag: 1aa06e90-2f48-4f44-bbd1-2327814c2142
+		sourceLineageTag: dia
+		summarizeBy: sum
+		sourceColumn: dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana_num
+		dataType: int64
+		formatString: 0
+		lineageTag: cbc6246d-765c-4ca7-a7be-e7dcdb2bce6e
+		sourceLineageTag: dia_semana_num
+		summarizeBy: sum
+		sourceColumn: dia_semana_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana
+		dataType: string
+		lineageTag: c88811c6-d67b-4798-b104-44b686d726bd
+		sourceLineageTag: dia_semana
+		summarizeBy: none
+		sourceColumn: dia_semana
+		sortByColumn: dia_semana_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_util
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ffdbd546-d462-443c-96d0-0bc44ff0182e
+		sourceLineageTag: dia_util
+		summarizeBy: none
+		sourceColumn: dia_util
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_data = entity
+		mode: directLake
+		source
+			entityName: dim_data
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

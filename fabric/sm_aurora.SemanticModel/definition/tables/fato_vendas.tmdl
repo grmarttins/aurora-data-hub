@@ -1,0 +1,137 @@
+/// Itens de pedidos de venda: quantidade, preço, desconto, valor total e status (Faturado ou Cancelado).
+table fato_vendas
+	lineageTag: 72488f5f-27fd-40d5-b75e-dd5e04c3cd1d
+	sourceLineageTag: [gold].[fato_vendas]
+
+	column pedido_id
+		dataType: string
+		lineageTag: 0c5e654a-414c-4121-be54-d975697e4eb9
+		sourceLineageTag: pedido_id
+		summarizeBy: none
+		sourceColumn: pedido_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5add7ee1-f15a-4deb-83c1-7d79039d03b2
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliente_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ba89ff59-5c05-45ac-ae39-c9ce2eadb41b
+		sourceLineageTag: cliente_key
+		summarizeBy: none
+		sourceColumn: cliente_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column produto_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3e15334d-c1c5-4ad9-b4ce-f13f6c1289af
+		sourceLineageTag: produto_key
+		summarizeBy: none
+		sourceColumn: produto_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 227c41ef-70de-47b5-8c11-9d7aba2a14e9
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendedor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 35546403-f5ca-45e1-852c-f6bae3734a03
+		sourceLineageTag: vendedor_key
+		summarizeBy: none
+		sourceColumn: vendedor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		lineageTag: 2adde964-1ade-4fc2-b38c-49091242f85e
+		sourceLineageTag: canal
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 7fe87880-20b0-4085-9cda-4c7bcc65819d
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantidade
+		dataType: int64
+		formatString: 0
+		lineageTag: 409509b0-bc8b-4cb0-9410-943665ed5e53
+		sourceLineageTag: quantidade
+		summarizeBy: sum
+		sourceColumn: quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column preco_unitario
+		dataType: double
+		lineageTag: 948dc04d-f3dc-4cd1-9906-3f91c49ba23b
+		sourceLineageTag: preco_unitario
+		summarizeBy: sum
+		sourceColumn: preco_unitario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column desconto_pct
+		dataType: double
+		lineageTag: 91195f52-ecc9-497d-badc-7ae55215947d
+		sourceLineageTag: desconto_pct
+		summarizeBy: sum
+		sourceColumn: desconto_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column valor_total
+		dataType: double
+		lineageTag: 7f7598db-5f57-41d6-b3ea-994af8d9aaa5
+		sourceLineageTag: valor_total
+		summarizeBy: sum
+		sourceColumn: valor_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fato_vendas = entity
+		mode: directLake
+		source
+			entityName: fato_vendas
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

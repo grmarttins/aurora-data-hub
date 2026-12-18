@@ -1,0 +1,32 @@
+/// Vendedores responsáveis pelos pedidos.
+table dim_vendedor
+	lineageTag: 5768fc2a-60ab-4a7c-8c19-ffbf9d06344f
+	sourceLineageTag: [gold].[dim_vendedor]
+
+	column vendedor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12e67141-3f80-499c-8bf0-87d00af27a4e
+		sourceLineageTag: vendedor_key
+		summarizeBy: none
+		sourceColumn: vendedor_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendedor
+		dataType: string
+		lineageTag: b83d566d-434a-4609-9648-bcd7f21c3038
+		sourceLineageTag: vendedor
+		summarizeBy: none
+		sourceColumn: vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vendedor = entity
+		mode: directLake
+		source
+			entityName: dim_vendedor
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

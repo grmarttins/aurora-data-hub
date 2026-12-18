@@ -1,0 +1,94 @@
+/// Resultados diários das campanhas: investimento, impressões, cliques, leads e conversões.
+table fato_marketing
+	lineageTag: d7401c5f-fbf0-4704-b1c6-7ddfadb90b4f
+	sourceLineageTag: [gold].[fato_marketing]
+
+	column data_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6742921c-32f7-447d-b3ec-9ae31cb452c2
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column campanha_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1dad572e-1bdf-4611-a6f4-df21f145d14f
+		sourceLineageTag: campanha_key
+		summarizeBy: none
+		sourceColumn: campanha_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: 7c90a589-c9f9-4e02-90bd-1d9b1376b7c2
+		sourceLineageTag: regiao
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column investimento
+		dataType: double
+		lineageTag: d48ecf38-668e-4b43-9d1f-3e45e02776d5
+		sourceLineageTag: investimento
+		summarizeBy: sum
+		sourceColumn: investimento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column impressoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 6afa4558-c40a-461f-bc04-fff0ddb5ff11
+		sourceLineageTag: impressoes
+		summarizeBy: sum
+		sourceColumn: impressoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliques
+		dataType: int64
+		formatString: 0
+		lineageTag: 5695d76b-20cc-42e2-ab30-8666dea6ae13
+		sourceLineageTag: cliques
+		summarizeBy: sum
+		sourceColumn: cliques
+
+		annotation SummarizationSetBy = Automatic
+
+	column leads
+		dataType: int64
+		formatString: 0
+		lineageTag: d2a440dc-7de6-4c43-aadb-59fd97342ce0
+		sourceLineageTag: leads
+		summarizeBy: sum
+		sourceColumn: leads
+
+		annotation SummarizationSetBy = Automatic
+
+	column conversoes
+		dataType: int64
+		formatString: 0
+		lineageTag: a4f27c85-8a9a-4f2a-8395-5cf27fc698a1
+		sourceLineageTag: conversoes
+		summarizeBy: sum
+		sourceColumn: conversoes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_marketing = entity
+		mode: directLake
+		source
+			entityName: fato_marketing
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

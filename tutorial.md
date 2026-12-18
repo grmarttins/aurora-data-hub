@@ -366,9 +366,27 @@ Só uma ligação entre `fato_entregas` e `dim_data` pode ficar ativa; as datas 
 
 ✅ **Página Inicial → Gerenciar relacionamentos** lista os 15; as linhas 7 e 8 aparecem tracejadas no diagrama.
 
-### 9.3 Ajustes e medidas *(a detalhar)*
+> ⚠️ No tenant da faculdade os relacionamentos feitos no editor web **não foram salvos** (o TMDL baixado veio sem `relationships.tmdl`). Conferir em **Página Inicial → Gerenciar relacionamentos**; se estiver vazio, aplicá-los pelo TMDL (9.3).
 
-Tabela de data, ordenação, colunas ocultas, formatos e 38 medidas DAX, aplicados no TMDL via Git integration. Referência: `docs/modelo-semantico.md`.
+### 9.3 Ajustes e medidas pelo TMDL (API REST)
+
+Sem Git integration (GitHub desativado no tenant), o modelo é editado como arquivos TMDL e enviado pela API REST do Fabric com `scripts/fabric_modelo.py`.
+
+1. 💻 `az login` → escolher a conta de estudante e a assinatura **Azure for Students**.
+2. No script, conferir `WORKSPACE_ID` e `MODELO_ID`:
+
+| Valor | Onde encontrar |
+|---|---|
+| `WORKSPACE_ID` | 🧵 URL do workspace: `app.fabric.microsoft.com/groups/<WORKSPACE_ID>/...` |
+| `MODELO_ID` | 🧵 abrir o modelo; URL `.../datasets/<MODELO_ID>/...` (ou 💻 `az rest --method get --resource https://api.fabric.microsoft.com --url https://api.fabric.microsoft.com/v1/workspaces/<WORKSPACE_ID>/items`) |
+
+3. 💻 `python scripts/fabric_modelo.py baixar` → grava o TMDL em `fabric/sm_aurora.SemanticModel/`.
+4. Editar os arquivos. Conteúdo aplicado aqui (referência: `docs/modelo-semantico.md`):
+   - `relationships.tmdl` com os 15 relacionamentos;
+   - descrições das tabelas, colunas `*_key` ocultas, `dim_data` como tabela de data (`dataCategory: Time`, `data` como chave), `nome_mes` ordenado por `mes` e `dia_semana` por `dia_semana_num`;
+   - tabela `_Medidas` com as 38 medidas em pastas por setor (e `ref table _Medidas` no `model.tmdl`).
+5. 💻 `python scripts/fabric_modelo.py enviar`.
+6. ✅ Baixar de novo e conferir: 15 relacionamentos e 38 medidas; no editor web, **Gerenciar relacionamentos** lista os 15 e a tabela `_Medidas` aparece com as pastas Vendas, Logística, Financeiro, RH e Marketing.
 
 ## 🧵 10. Relatório `rel_aurora` *(a detalhar)*
 
@@ -402,4 +420,6 @@ Conectar o workspace ao GitHub depois que os itens existirem.
 | Notebook Bronze: "nada novo" / `FileNotFoundError: '/lakehouse/default/Files/entrada-email/...'` | A sessão não enxerga a pasta do lakehouse (lakehouse padrão não definido ou sessão iniciada antes de anexá-lo) | Conferir o 📌 de padrão no `lh_aurora`, **Página Inicial → Parar sessão** e **Executar tudo** |
 | Power BI Desktop: Hub de dados / Catálogo do OneLake vazio e "O modelo remoto associado à sua sessão não está disponível" | Desktop logado com **outro e-mail** que o do Fabric | Comparar o e-mail no canto superior direito do 💻 Desktop e do 🧵 Fabric; no Desktop **Sair → Entrar** com a conta de estudante (**Conta corporativa ou de estudante**) |
 | Power BI Desktop: "Este recurso não está disponível para usuários do Power BI gratuito" (`UserHasFreeLicense`) ao criar modelo Direct Lake | Licença base **Conta gratuita**; o Desktop não considera a avaliação | Criar o modelo pelo navegador (**`wh_aurora` → Relatórios → Novo modelo semântico**) |
+| "Não é possível criar agentes de dados nesse espaço de trabalho: um administrador precisa ativar uma configuração obrigatória" | Tenant (ex.: da faculdade) com Copilot/Azure OpenAI ou Data agent desligados; o usuário não é admin do tenant | Ativar em **Configurações delegadas do locatário** da capacidade, se a TI delegou; senão pedir à TI ou usar um tenant próprio |
+| Integração com o Git: opção **GitHub** desativada | Configuração "sincronizar com repositórios do GitHub" desligada no tenant | Editar o modelo pela API REST (`scripts/fabric_modelo.py`, etapa 9.3) |
 | Power BI Desktop: "Os metadados de PBIP e modelo semântico não correspondem" e tela branca | Fluxo de edição remota do Direct Lake pelo `.pbip` | Editar o relatório no navegador |

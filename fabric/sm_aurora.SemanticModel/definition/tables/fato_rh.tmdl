@@ -1,0 +1,163 @@
+/// Foto mensal dos funcionários (snapshot): salário, status, admissões, desligamentos, horas extras, faltas e avaliação.
+table fato_rh
+	lineageTag: 674b024d-c42f-4d82-9eaa-849eaa0044a5
+	sourceLineageTag: [gold].[fato_rh]
+
+	column data_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b4bb2874-1fdb-4de5-88e3-9240392bffa0
+		sourceLineageTag: data_key
+		summarizeBy: none
+		sourceColumn: data_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44c65fd9-ec26-4748-842c-a3779bd6ff84
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column matricula
+		dataType: string
+		lineageTag: f0361fef-0a6c-4b07-a5eb-3de38e36dced
+		sourceLineageTag: matricula
+		summarizeBy: none
+		sourceColumn: matricula
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome
+		dataType: string
+		lineageTag: 6dc16ee7-7f8c-499f-8cd9-42f2a6019a5a
+		sourceLineageTag: nome
+		summarizeBy: none
+		sourceColumn: nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column cargo
+		dataType: string
+		lineageTag: 034818c4-a5dc-4520-8f12-a304385d935f
+		sourceLineageTag: cargo
+		summarizeBy: none
+		sourceColumn: cargo
+
+		annotation SummarizationSetBy = Automatic
+
+	column departamento
+		dataType: string
+		lineageTag: 30eb904e-6712-4fa2-b64a-32e6e0cecb11
+		sourceLineageTag: departamento
+		summarizeBy: none
+		sourceColumn: departamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column salario
+		dataType: double
+		lineageTag: b15c340e-dce9-4216-b0ef-5425c18c61b7
+		sourceLineageTag: salario
+		summarizeBy: sum
+		sourceColumn: salario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column data_admissao
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 920edfde-5808-4957-98ac-3dd9e5efb937
+		sourceLineageTag: data_admissao
+		summarizeBy: none
+		sourceColumn: data_admissao
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_desligamento
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1a1395c1-2d5c-4095-b358-63479dfdc442
+		sourceLineageTag: data_desligamento
+		summarizeBy: none
+		sourceColumn: data_desligamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column ativo_fim_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: b869bf11-e1dc-4d5b-81c3-8c8bc3a4ca2e
+		sourceLineageTag: ativo_fim_mes
+		summarizeBy: sum
+		sourceColumn: ativo_fim_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligado_no_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b8ea67f-4ecf-46c3-8b74-9928611ff555
+		sourceLineageTag: desligado_no_mes
+		summarizeBy: sum
+		sourceColumn: desligado_no_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column admitido_no_mes
+		dataType: int64
+		formatString: 0
+		lineageTag: e8c66edb-afaf-47de-a9c3-bded492241e9
+		sourceLineageTag: admitido_no_mes
+		summarizeBy: sum
+		sourceColumn: admitido_no_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column horas_extras
+		dataType: int64
+		formatString: 0
+		lineageTag: 35332d8d-2c62-483e-9f59-2045ee0633d1
+		sourceLineageTag: horas_extras
+		summarizeBy: sum
+		sourceColumn: horas_extras
+
+		annotation SummarizationSetBy = Automatic
+
+	column faltas
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e6c754a-777d-48da-bb25-4523426c47cb
+		sourceLineageTag: faltas
+		summarizeBy: sum
+		sourceColumn: faltas
+
+		annotation SummarizationSetBy = Automatic
+
+	column nota_avaliacao
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 8f0a31ae-856d-4f3b-bb98-2fc8fa6e5951
+		sourceLineageTag: nota_avaliacao
+		summarizeBy: sum
+		sourceColumn: nota_avaliacao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	partition fato_rh = entity
+		mode: directLake
+		source
+			entityName: fato_rh
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

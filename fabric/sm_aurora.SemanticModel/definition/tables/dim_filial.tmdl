@@ -1,0 +1,50 @@
+/// Filiais da Aurora, com UF e região.
+table dim_filial
+	lineageTag: 4b2e90ff-e2f9-4a25-ba10-5749abfcd221
+	sourceLineageTag: [gold].[dim_filial]
+
+	column filial_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eae13f39-c154-4ad9-9e8d-2075519e147b
+		sourceLineageTag: filial_key
+		summarizeBy: none
+		sourceColumn: filial_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column filial
+		dataType: string
+		lineageTag: 9898a7a1-f1c9-4ee1-b889-642d8b4bb51f
+		sourceLineageTag: filial
+		summarizeBy: none
+		sourceColumn: filial
+
+		annotation SummarizationSetBy = Automatic
+
+	column uf
+		dataType: string
+		lineageTag: 73dd703b-3572-453b-bf66-4bf17ed11f9c
+		sourceLineageTag: uf
+		summarizeBy: none
+		sourceColumn: uf
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: ded309e5-fc4d-4aec-9625-5c81bac349f4
+		sourceLineageTag: regiao
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_filial = entity
+		mode: directLake
+		source
+			entityName: dim_filial
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+

@@ -1,0 +1,50 @@
+/// Campanhas de marketing, com o canal.
+table dim_campanha
+	lineageTag: a4dc9dcf-6b68-4326-802a-c60dd46ab0ec
+	sourceLineageTag: [gold].[dim_campanha]
+
+	column campanha_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec0451cc-8e2e-468c-b6f6-f135e44259bf
+		sourceLineageTag: campanha_key
+		summarizeBy: none
+		sourceColumn: campanha_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column campanha_id
+		dataType: string
+		lineageTag: e00008f2-e990-45e7-9922-feb191e920e2
+		sourceLineageTag: campanha_id
+		summarizeBy: none
+		sourceColumn: campanha_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campanha
+		dataType: string
+		lineageTag: 6581ef71-f71e-4148-9b5e-e766b86ad290
+		sourceLineageTag: campanha
+		summarizeBy: none
+		sourceColumn: campanha
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		lineageTag: f6da9456-97f3-448b-9b97-95b7801b387b
+		sourceLineageTag: canal
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_campanha = entity
+		mode: directLake
+		source
+			entityName: dim_campanha
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
+
