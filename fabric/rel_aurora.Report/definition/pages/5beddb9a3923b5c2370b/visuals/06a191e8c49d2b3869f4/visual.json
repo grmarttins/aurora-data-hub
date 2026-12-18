@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "06a191e8c49d2b3869f4",
+  "position": {
+    "x": 660,
+    "y": 210,
+    "z": 7,
+    "height": 490,
+    "width": 600,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fato_financeiro"
+                    }
+                  },
+                  "Property": "centro_custo"
+                }
+              },
+              "queryRef": "fato_financeiro.centro_custo",
+              "nativeQueryRef": "centro_custo",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Despesa Realizada"
+                }
+              },
+              "queryRef": "_Medidas.Despesa Realizada",
+              "nativeQueryRef": "Despesa Realizada"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Despesa por centro de custo'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

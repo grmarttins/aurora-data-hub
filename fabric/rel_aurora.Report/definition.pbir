@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+  "version": "4.0",
+  "datasetReference": {
+    "byConnection": {
+      "connectionString": "Data Source=powerbi://api.powerbi.com/v1.0/myorg/aurora-data-hub;initial catalog=sm_aurora2;integrated security=ClaimsToken;semanticmodelid=ab7ec9d9-82bd-4922-b4db-554d23e2462f"
+    }
+  }
+}

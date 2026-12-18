@@ -2,7 +2,7 @@
 
 Passo a passo para recriar o ambiente (Azure + Microsoft Fabric) do zero, criando cada item à mão. Escrito durante a migração para a conta da faculdade, em dez/2026, e atualizado a cada etapa concluída.
 
-> **Status:** etapas 1 a 8 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor, notebooks Bronze e Silver, Warehouse com a Gold, pipeline). Próxima: etapa 9, modelo semântico. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
+> **Status:** etapas 1 a 9 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor, notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório). Próxima: etapa 11, Fabric App. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
 
 ## 📋 Antes de começar
 
@@ -388,9 +388,21 @@ Sem Git integration (GitHub desativado no tenant), o modelo é editado como arqu
 5. 💻 `python scripts/fabric_modelo.py enviar`.
 6. ✅ Baixar de novo e conferir: 15 relacionamentos e 38 medidas; no editor web, **Gerenciar relacionamentos** lista os 15 e a tabela `_Medidas` aparece com as pastas Vendas, Logística, Financeiro, RH e Marketing.
 
-## 🧵 10. Relatório `rel_aurora` *(a detalhar)*
+## 🧵 10. Relatório `rel_aurora`
 
-5 páginas: Vendas, Logística, Financeiro, RH e Marketing.
+5 páginas (Vendas, Logística, Financeiro, RH e Marketing) e 40 visuais, em formato PBIR na pasta `fabric/rel_aurora.Report/`. Criado pela API REST a partir do PBIR do projeto, ligado ao modelo pelo ID.
+
+1. Em `fabric/rel_aurora.Report/definition.pbir`, apontar para o modelo:
+
+```json
+"datasetReference": { "byConnection": { "connectionString": "semanticmodelid=<MODELO_ID>" } }
+```
+
+   `<MODELO_ID>`: o mesmo da etapa 9.3.
+2. 💻 `python scripts/fabric_modelo.py criar-relatorio` → cria o `rel_aurora` no workspace.
+3. ✅ 🧵 **Workspace → `rel_aurora`** abre na página **Vendas**, com as 5 abas e os visuais com valores.
+
+Alterações visuais depois: editar o PBIR e `python scripts/fabric_modelo.py enviar-relatorio` (ou `baixar-relatorio` para trazer o que foi editado no navegador).
 
 ## 🧵 11. Fabric App *(a detalhar)*
 
