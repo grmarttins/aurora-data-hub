@@ -2,7 +2,11 @@
 
 Passo a passo para recriar o ambiente (Azure + Microsoft Fabric) do zero, criando cada item à mão. Escrito durante a migração para a conta da faculdade, em dez/2026, e atualizado a cada etapa concluída.
 
-> **Status:** etapas 1 a 11 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor com registro, envio da confirmação pela gerência (função `udf_aurora` + tabela `gold.confirmacoes`), notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório com a página Recebimentos e o botão de confirmação, Fabric App). Em andamento: insights automáticos e mensagens no Teams. Etapa 12 (Data Agent) bloqueada por configuração do tenant da faculdade. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
+> **Status:** etapas 1 a 11 e 14 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor com registro, envio da confirmação pela gerência (função `udf_aurora` + tabela `gold.confirmacoes`), notebooks Bronze e Silver, Warehouse com a Gold e os insights por setor, pipeline, modelo semântico, relatório com as páginas Recebimentos e Insights e seus botões, Fabric App, diagrama de arquitetura). Etapa 12 (Data Agent) bloqueada por configuração do tenant da faculdade. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
+
+![Arquitetura](docs/arquitetura.png)
+
+> Visão geral do que este tutorial monta. Como atualizar o diagrama: etapa 14.
 
 ## 📋 Antes de começar
 
@@ -594,10 +598,34 @@ Conectar o workspace ao GitHub depois que os itens existirem.
 
 ---
 
+## 💻 14. Diagrama de arquitetura
+
+O diagrama fica em dois arquivos: `docs/arquitetura.drawio` (editável no draw.io) e `docs/arquitetura.png` (a imagem do README). Os dois são gerados pelo script `scripts/diagrama_arquitetura.py`, então a forma certa de mudar o diagrama é editar o script e rodar de novo, sem arrastar caixas à mão.
+
+| Item | Onde está |
+|---|---|
+| Ícones do Fabric (Lakehouse, Warehouse, Pipeline, Modelo, Notebook, Fabric App) | biblioteca do draw.io, conjunto **Microsoft Fabric** (`icons.diagrams.net/assets/microsoft-fabric/1/…`) |
+| Ícones do Azure e do Office (Logic Apps, Data Lake, Conexões de API, Custos, Outlook, Excel, Power BI) | biblioteca do draw.io (`app.diagrams.net/img/lib/azure2/…` e `icons.diagrams.net/assets/…`) |
+| Logo da Apache Spark | `scripts/assets/apache_spark.svg`, baixado do Wikimedia Commons (arquivo `Apache_Spark_logo.svg`) e embutido no `.drawio` |
+| Camadas Bronze, Silver e Gold | forma **cilindro** do draw.io (`shape=cylinder3`), uma cor por camada |
+
+1. 💻 Na raiz do repositório, gerar o `.drawio` e uma página HTML de visualização:
+   `python scripts/diagrama_arquitetura.py docs/arquitetura.drawio <pasta temporária>/render.html`
+   - ✅ O script imprime `ok` e o número de formas.
+2. 💻 Exportar o PNG com o Chrome em modo headless (o HTML usa o visualizador oficial do draw.io, carregado da internet):
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1930,1160 --virtual-time-budget=15000 --screenshot="<repositório>/docs/arquitetura.png" "file:///<pasta temporária>/render.html"`
+   - ✅ Abrir o `docs/arquitetura.png` e conferir se nenhuma seta passa por cima de texto.
+3. Para ver ou ajustar no editor: **app.diagrams.net → Arquivo → Abrir de → Dispositivo** → `docs/arquitetura.drawio`. Para guardar um ajuste feito ali: **Arquivo → Salvar como → Dispositivo**, por cima do mesmo arquivo.
+   - ⚠️ Rodar o script de novo sobrescreve os ajustes feitos à mão. Se o ajuste for definitivo, leve-o também para o script.
+
+---
+
 ## 🛠️ Problemas já encontrados
 
 | Sintoma | Causa | Solução |
 |---|---|---|
+| Diagrama: a busca de formas do draw.io não acha o logo da Apache Spark (só o ícone preto de Spark do Fabric) | A biblioteca do draw.io não tem o logo oficial | Baixar o `Apache_Spark_logo.svg` do Wikimedia Commons para `scripts/assets/` e embutir no estilo como `image=data:image/svg+xml,<base64>` (o script já faz isso) |
+| Diagrama: no PNG exportado as setas atravessam caixas e textos, mas no editor ficam certas | O visualizador do draw.io não aplica o roteamento automático de setas | Dar pontos fixos (`Array as="points"`) e pontos de saída/entrada (`exitX`/`entryX`) às setas no script |
 | Publicar a User Data Function: `InvalidAlphaNumericString` | Alias de conexão com `_` (ex.: `wh_aurora`) | Alias só com letras e números (`whaurora`) |
 | Publicar a User Data Function: `input parameter ... cannot contain an underscore` / `This default value is not allowed` | Parâmetro com `_` ou com padrão `None` | Nomes em camelCase (`recebimentoId`) e padrão `""` |
 | Publicar a User Data Function: `FabricUdfLibraryNotFoundInImportList` | `libraries.public` vazio no `definition.json` | Incluir `{"name": "fabric-user-data-functions", "type": "PYPI", "version": "1.0"}` |
