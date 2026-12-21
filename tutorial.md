@@ -2,7 +2,7 @@
 
 Passo a passo para recriar o ambiente (Azure + Microsoft Fabric) do zero, criando cada item à mão. Escrito durante a migração para a conta da faculdade, em dez/2026, e atualizado a cada etapa concluída.
 
-> **Status:** etapas 1 a 9 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor, notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório, Fabric App). Etapa 12 (Data Agent) bloqueada por configuração do tenant da faculdade. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
+> **Status:** etapas 1 a 11 concluídas (capacidade, workspace, lakehouse, Data Lake, atalho, Logic App gravando por setor com registro, envio da confirmação pela gerência (função `udf_aurora` + tabela `gold.confirmacoes`), notebooks Bronze e Silver, Warehouse com a Gold, pipeline, modelo semântico, relatório com a página Recebimentos e o botão de confirmação, Fabric App). Em andamento: insights automáticos e mensagens no Teams. Etapa 12 (Data Agent) bloqueada por configuração do tenant da faculdade. As seguintes estão como roteiro e serão detalhadas quando forem executadas.
 
 ## 📋 Antes de começar
 
@@ -268,9 +268,58 @@ O ramo **Falso** fica vazio.
 
 > ⚠️ O gatilho só lê e-mails que chegam **depois** da publicação. Clicar em **Executar** sem e-mail novo não gera execução: aparece só como **Ignorado** em **Visão geral → Histórico de gatilhos**.
 
+### 4.5 ☁️ Registro de recebimento e envio da confirmação pela gerência
+
+O setor **não** recebe resposta automática: quem responde é a gerência, pelo painel (botão **Confirmar e enviar** da página Recebimentos). Por isso são dois Logic Apps:
+
+- `la-aurora` (4.4): salva os anexos e grava o registro do e-mail.
+- `la-aurora-envio`: envia ao setor a mensagem pedida pelo painel.
+
+Os dois se falam por arquivos JSON na própria conta de armazenamento, sem URL secreta.
+
+**`la-aurora`**: definição completa em `logicapp/la-aurora.definition.json`.
+
+| Ação (depois de `setor`) | O que faz |
+|---|---|
+| `Inicializar_anexos_ok` / `Inicializar_anexos_invalidos` | variáveis do tipo matriz, vazias |
+| `For_each` (simultaneidade **1**) | `.xlsx` → grava o blob e adiciona o nome em `anexos_ok`; outros → adiciona em `anexos_invalidos` |
+| `status_recebimento` | `recebido`, `parcial` ou `invalido` |
+| `Gravar_log_recebimento` | JSON em `entrada-email/_log/recebimentos/`: quando chegou, remetente, setor, anexos, status, `message_id` (ID do e-mail, para responder na mesma conversa) e `confirmacao: pendente` |
+
+**`la-aurora-envio`**: definição em `logicapp/la-aurora-envio.definition.json`.
+
+| Passo | O que faz |
+|---|---|
+| Gatilho `Pedido_de_envio_criado` | Blob **Quando um blob é adicionado ou modificado (V2)** na pasta `/entrada-email/_saida`, a cada **1 minuto** |
+| `Ler_pedido` + `pedido` | lê o JSON do pedido: `setor`, `destinatario`, `assunto`, `mensagem`, `message_id`, `confirmado_por` |
+| `texto_html` | quebras de linha da mensagem viram `<br>` e é acrescentado o rodapé "Enviada pela gerência pelo painel Aurora Data Hub" |
+| `Tem_message_id` | com ID → Outlook.com **Responder ao email (V3)** na conversa original; sem ID (e-mails antigos) → **Enviar um email (V2)** com assunto `RE: …` |
+| `Gravar_log_mensagem` | JSON em `entrada-email/_log/mensagens/` (tipo `confirmacao_gerencia`, status `enviado`/`falhou`, quem confirmou) |
+| `Apagar_pedido` | remove o pedido de `_saida` |
+
+Antes de publicar, criar a pasta 🧵 **`lh_aurora` → Files → entrada-email → ⋯ → Nova subpasta** → `_saida` (pelo atalho ela é criada no Data Lake). O gatilho não aceita pasta inexistente.
+
+Para aplicar as definições sem o designer (💻, com `az login` feito):
+
+1. Baixar a atual: `az rest --method get --url https://management.azure.com/subscriptions/<ASSINATURA>/resourceGroups/rg-aurora-data-hub/providers/Microsoft.Logic/workflows/la-aurora?api-version=2019-05-01 > la.json`
+   - `<ASSINATURA>`: 💻 `az account show --query id -o tsv`.
+2. Trocar `properties.definition` pelo conteúdo de `logicapp/la-aurora.definition.json`, colocando no lugar de `<ID_DA_PASTA_aurora>` o ID que já estava no `la.json` baixado.
+3. `az rest --method put --url <mesma URL> --body @la.json`.
+4. `la-aurora-envio`: mesmo `PUT`, trocando `la-aurora` por `la-aurora-envio` na URL. Usar como corpo o `la.json` com `properties.definition` = `logicapp/la-aurora-envio.definition.json` e `properties.state` = `Enabled`. As conexões (`properties.parameters`) são as mesmas do `la-aurora`; o `PUT` cria o recurso.
+
+💰 O gatilho a cada 1 minuto faz ~43 mil verificações por mês, menos de US$ 1 no plano Consumo.
+
+✅ Conferências:
+- Enviar um e-mail de teste: o remetente **não** recebe resposta, e aparece um JSON em 🧵 **`lh_aurora` → Files → entrada-email → _log → recebimentos**.
+- Gravar um pedido de teste em `_saida` (ver `logicapp/la-aurora-envio.definition.json` para os campos): em até 1 minuto o setor recebe a mensagem, o pedido some de `_saida` e aparece um JSON em **_log → mensagens**.
+- Com o `message_id` de um recebimento novo no pedido, a execução mostra `Responder_email` ✅ e `Enviar_email` ignorado, e a mensagem chega **na mesma conversa** do e-mail do setor.
+- Histórico: ☁️ **Grupos de recursos → rg-aurora-data-hub → `la-aurora-envio` → Visão geral → Histórico de execuções**.
+
 ## 🧵 5. Notebook Bronze
 
-Lê os `.xlsx` de `Files/entrada-email/<setor>/` e grava uma tabela `bronze.<setor>` por setor, mais o registro `bronze.log_cargas`. A carga é incremental: arquivo já carregado (pelo nome) não é lido de novo.
+Lê os `.xlsx` de `Files/entrada-email/<setor>/` e grava uma tabela `bronze.<setor>` por setor, mais o registro `bronze.log_cargas`. A carga é incremental: arquivo já carregado (pelo nome) não é lido de novo. Também carrega os registros do Logic App (4.5) de `Files/entrada-email/_log/` em `bronze.log_emails` e `bronze.log_mensagens` (recarga completa).
+
+> 💡 Para atualizar o notebook já importado sem reimportar: baixar a definição pela API (`notebooks/{id}/getDefinition?format=ipynb`), editar as células e enviar com `updateDefinition`. Assim o lakehouse anexado é preservado.
 
 1. 🧵 **Workspace → Importar → Notebook → Deste computador** → `notebooks/01_bronze_ingestao.ipynb` (do repositório).
 2. Abrir o notebook → **Explorer → Lakehouses → + Lakehouses → Lakehouse existente → `lh_aurora` → Adicionar**.
@@ -301,12 +350,17 @@ Modelo estrela (dimensões `dim_*` e fatos `fato_*`) em T-SQL. A procedure `gold
 
 1. 🧵 **Workspace → + Novo item → Warehouse** → nome `wh_aurora` → **Criar**.
 2. **`wh_aurora` → Página Inicial → Nova consulta SQL** → colar `sql/gold/01_criar_schema.sql` (`CREATE SCHEMA gold;`) → **Executar**.
-3. **Nova consulta SQL** → colar **todo** o `sql/gold/02_sp_carregar_gold.sql` → **Executar**.
-   - ✅ Aparece em **Explorer → Esquemas → gold → Procedimentos armazenados → sp_carregar_gold** (se não, **Atualizar**).
-4. **Nova consulta SQL** → `EXEC gold.sp_carregar_gold;` → **Executar**.
-5. ✅ **Nova consulta SQL** → colar `sql/gold/03_conferencia.sql` → **Executar**:
+3. **Nova consulta SQL** → colar **todo** o `sql/gold/04_sp_carregar_registros.sql` → **Executar**. É a procedure dos registros do Logic App (e-mails recebidos e mensagens enviadas); vem antes da 02 porque a 02 a chama no final.
+4. **Nova consulta SQL** → colar **todo** o `sql/gold/02_sp_carregar_gold.sql` → **Executar**.
+   - ✅ Aparecem em **Explorer → Esquemas → gold → Procedimentos armazenados**: `sp_carregar_gold` e `sp_carregar_registros` (se não, **Atualizar**).
+5. **Nova consulta SQL** → colar `sql/gold/05_confirmacoes.sql` → **Executar**. Cria `gold.confirmacoes`, onde o painel grava as confirmações da gerência (10.2). É a única tabela da Gold que as procedures **não** recriam, para não perder o histórico.
+6. **Nova consulta SQL** → `EXEC gold.sp_carregar_gold;` → **Executar**.
+7. ✅ **Nova consulta SQL** → colar `sql/gold/03_conferencia.sql` → **Executar**:
    - todas as `fato_*` e `dim_*` com linhas;
    - colunas `vendas_sem_...` iguais a **0**.
+8. ✅ `SELECT * FROM gold.fato_recebimentos;` → uma linha por e-mail processado, com `competencia` (`AAAA-MM`, tirada do nome do anexo), `message_id` (preenchido nos e-mails recebidos depois da 4.5) e `segundos_ate_confirmacao`. `gold.fato_mensagens` tem as respostas automáticas e `gold.dim_setor` os 5 setores.
+
+> 💡 As tabelas de registros só são montadas quando `lh_aurora.bronze.log_emails` e `log_mensagens` existem (depois do primeiro e-mail com o Logic App da 4.5 + Bronze). Antes disso a `sp_carregar_gold` simplesmente pula essa parte.
 
 ## 🧵 8. Data Pipeline `pl_aurora_diario`
 
@@ -361,10 +415,14 @@ O modelo lê as tabelas `gold.*` do `wh_aurora` em Direct Lake (sem copiar dados
 | 13 | fato_rh | filial_key | dim_filial[filial_key] | ✅ |
 | 14 | fato_marketing | data_key | dim_data[data_key] | ✅ |
 | 15 | fato_marketing | campanha_key | dim_campanha[campanha_key] | ✅ |
+| 16 | fato_recebimentos | competencia_key | dim_data[data_key] | ✅ |
+| 17 | fato_recebimentos | setor | dim_setor[setor] | ✅ |
+| 18 | fato_mensagens | setor | dim_setor[setor] | ✅ |
+| 19 | confirmacoes | recebimento_id | fato_recebimentos[recebimento_id] | ✅ |
 
-Só uma ligação entre `fato_entregas` e `dim_data` pode ficar ativa; as datas prevista e de entrega são usadas nas medidas com `USERELATIONSHIP`.
+Só uma ligação entre `fato_entregas` e `dim_data` pode ficar ativa; as datas prevista e de entrega são usadas nas medidas com `USERELATIONSHIP`. A 16 liga o e-mail ao **mês de competência** (1º dia do mês), não à data de recebimento: assim o filtro de ano do relatório mostra quem mandou os dados daquele período. `fato_mensagens` não liga em `dim_data` (o histórico de mensagens aparece sempre completo). A 19 liga cada confirmação da gerência ao e-mail confirmado; o filtro de setor e de ano chega nela passando pela `fato_recebimentos`.
 
-✅ **Página Inicial → Gerenciar relacionamentos** lista os 15; as linhas 7 e 8 aparecem tracejadas no diagrama.
+✅ **Página Inicial → Gerenciar relacionamentos** lista os 19; as linhas 7 e 8 aparecem tracejadas no diagrama.
 
 > ⚠️ No tenant da faculdade os relacionamentos feitos no editor web **não foram salvos** (o TMDL baixado veio sem `relationships.tmdl`). Conferir em **Página Inicial → Gerenciar relacionamentos**; se estiver vazio, aplicá-los pelo TMDL (9.3).
 
@@ -384,8 +442,11 @@ Sem Git integration (GitHub desativado no tenant), o modelo é editado como arqu
 4. Editar os arquivos. Conteúdo aplicado aqui (referência: `docs/modelo-semantico.md`):
    - `relationships.tmdl` com os 15 relacionamentos;
    - descrições das tabelas, colunas `*_key` ocultas, `dim_data` como tabela de data (`dataCategory: Time`, `data` como chave), `nome_mes` ordenado por `mes` e `dia_semana` por `dia_semana_num`;
-   - tabela `_Medidas` com as 38 medidas em pastas por setor (e `ref table _Medidas` no `model.tmdl`).
+   - tabela `_Medidas` com as 38 medidas em pastas por setor (e `ref table _Medidas` no `model.tmdl`);
+   - tabelas `dim_setor`, `fato_recebimentos` e `fato_mensagens` (partição `directLake`, `schemaName: gold`) com `ref table` no `model.tmdl` e os relacionamentos 16 a 18;
+   - tabela `confirmacoes` (mesmo formato) com o relacionamento 19, e na `_Medidas` a pasta **Recebimentos**: `Recebimentos confirmados`, `Recebimentos pendentes`, `Horas até confirmar`, `Status confirmação` e `Rascunho mensagem` (o mesmo texto padrão que a função da 10.2 envia).
 5. 💻 `python scripts/fabric_modelo.py enviar`.
+   - Ao **adicionar tabelas** novas, disparar depois uma atualização do modelo: 🧵 **Workspace → `sm_aurora` → ⋯ → Atualizar agora** (ou 💻 `POST https://api.powerbi.com/v1.0/myorg/datasets/<MODELO_ID>/refreshes` com o token do `az`). Sem isso as tabelas novas ainda não existem para as consultas.
 6. ✅ Baixar de novo e conferir: 15 relacionamentos e 38 medidas; no editor web, **Gerenciar relacionamentos** lista os 15 e a tabela `_Medidas` aparece com as pastas Vendas, Logística, Financeiro, RH e Marketing.
 
 ## 🧵 10. Relatório `rel_aurora`
@@ -403,6 +464,73 @@ Sem Git integration (GitHub desativado no tenant), o modelo é editado como arqu
 3. ✅ 🧵 **Workspace → `rel_aurora`** abre na página **Vendas**, com as 5 abas e os visuais com valores.
 
 Alterações visuais depois: editar o PBIR e `python scripts/fabric_modelo.py enviar-relatorio` (ou `baixar-relatorio` para trazer o que foi editado no navegador).
+
+### 10.1 Página "Recebimentos" (interação com o gerente)
+
+Página na seção **OPERAÇÃO** da barra lateral, gerada por `scripts/relatorio_html.py`. Layout próprio (protótipo em `docs/prototipos/recebimentos-v2.html`), com as mesmas cores e cartões de KPI das outras páginas:
+
+| Bloco | Tipo | O que mostra |
+|---|---|---|
+| KPIs | HTML | setores que enviaram na competência mais recente, e-mails recebidos, **a conferir** (sem confirmação da gerência), **tempo até confirmar** (horas da chegada à confirmação), mensagens enviadas |
+| Caixa de entrada | tabela nativa (`recCaixaEntrada`) | um e-mail por linha: setor, competência, recebido em, arquivo e situação (**A conferir** / **✓ Confirmado**). Clicar numa linha seleciona o e-mail |
+| Envios por competência | HTML | grade setor × mês do ano: ✓ recebido por e-mail, • carregado sem registro, ! pendente |
+| Detalhe do recebimento | HTML | assunto, arquivo, linha do tempo (recebido → salvo no Data Lake → carregado no painel → confirmação da gerência) e a mensagem: o rascunho automático, ou o texto enviado se já confirmado |
+| Editar mensagem | segmentação de entrada (`recEditarMensagem`) | texto opcional; em branco, vai o rascunho |
+| Confirmar e enviar mensagem | botão (`recBotaoConfirmar`) | chama a função `fn_confirmar_recebimento` (10.2) |
+
+A caixa de entrada filtra só o detalhe e o botão (as interações com KPIs e grade ficam desligadas no `page.json`). O gerador recria a página inteira a cada execução, inclusive a ação do botão (`visualLink` do tipo `DataFunction`):
+
+| Campo da ação (🧵 **Editar → botão → Formatar botão → Ação**) | Valor |
+|---|---|
+| Tipo | **Função de dados** |
+| Workspace · Conjunto de funções · Função de dados | workspace do projeto · `udf_aurora` · `fn_confirmar_recebimento` |
+| Atualize o relatório após um resultado bem-sucedido | ativado |
+| `recebimentoId` | **fx** → medida **`_Medidas` → Recebimentos → Recebimento selecionado** |
+| `mensagem` | segmentação `recEditarMensagem` |
+| Limpar automaticamente | ativado (o texto editado some depois do envio) |
+
+No script, `WORKSPACE_ID` e `UDF_ID` (no `scripts/relatorio_html.py`) apontam para o item: 🧵 abrir o `udf_aurora`; URL `.../groups/<WORKSPACE_ID>/userdatafunctions/<UDF_ID>/...`. Em outro workspace, trocar os dois (o botão não se religa sozinho).
+
+1. 💻 Antes de gerar, trazer o que está publicado: `python scripts/fabric_modelo.py baixar-relatorio`.
+2. 💻 `python scripts/relatorio_html.py` → cria a página (copiando o filtro de ano da **Visão geral**) e regera as medidas.
+3. 💻 `python scripts/fabric_modelo.py enviar` → atualização do modelo (9.3, passo 5) → `python scripts/fabric_modelo.py enviar-relatorio`.
+4. ✅ 🧵 **`rel_aurora` → Visão geral → barra lateral → Recebimentos**: caixa de entrada com os e-mails; ao clicar num deles, o detalhe mostra a linha do tempo e o rascunho da mensagem.
+5. ✅ Teste do botão: clicar num e-mail **A conferir** → (opcional) escrever em **Editar mensagem** → **Confirmar e enviar mensagem**.
+   - Mensagem de ação enviada com êxito; linha nova em `gold.confirmacoes`.
+   - Em até 1 minuto o setor recebe a resposta **na mesma conversa** do e-mail; em ~45 s (atualização automática do Direct Lake) a linha passa a **✓ Confirmado** e o detalhe mostra o texto enviado.
+6. 🧵 **Apps → Aurora Data Hub → Editar aplicativo → Atualizar aplicativo** para a página chegar ao app.
+
+> ⚠️ Segundo a documentação, quem usa o botão precisa da permissão **Execute Functions** no `udf_aurora`; sem ela, aparece "Algo deu errado". Membros e administradores do workspace já têm (aqui só o dono do workspace usou o botão).
+
+### 10.2 Função `udf_aurora` (confirmar recebimento pelo painel)
+
+Item **User Data Functions** (Python) com a função `fn_confirmar_recebimento`, chamada pelo botão da página Recebimentos. Código em `fabric/udf_aurora.UserDataFunction/function_app.py`.
+
+| Passo da função | O que faz |
+|---|---|
+| 1 | busca o recebimento em `gold.fato_recebimentos` (setor, remetente, assunto, `message_id`, anexo, competência) |
+| 2 | se já existe linha em `gold.confirmacoes` para ele, só avisa (não envia de novo) |
+| 3 | usa a mensagem digitada pela gerência ou, se vier vazia, o rascunho padrão |
+| 4 | grava o pedido em `lh_aurora` **Files → entrada-email → _saida** → o `la-aurora-envio` (4.5) envia ao setor em até 1 minuto |
+| 5 | grava a confirmação em `gold.confirmacoes` (quem clicou, quando, texto, se foi editado) |
+
+Parâmetros: `recebimentoId` (texto, obrigatório) e `mensagem` (texto, opcional). As conexões com o warehouse e o lakehouse ficam no `definition.json` (`connectedDataSources`), com os aliases `whaurora` e `lhaurora`. Não precisa criar conexão no portal.
+
+| Valor no `definition.json` | Onde encontrar |
+|---|---|
+| `workspaceId` | o mesmo `WORKSPACE_ID` da 9.3 |
+| `artifactId` do `wh_aurora` | 🧵 abrir o warehouse; URL `.../warehouses/<ID>/...` |
+| `artifactId` do `lh_aurora` | 🧵 abrir o lakehouse; URL `.../lakehouses/<ID>/...` |
+
+1. 💻 `python scripts/fabric_modelo.py enviar-udf` → cria o item `udf_aurora` no workspace (se não existir) e publica as funções.
+2. ✅ 🧵 **Workspace → `udf_aurora`** abre com a função `fn_confirmar_recebimento` na lista **Funções**.
+3. ✅ Testar pela API: 💻 `POST https://api.fabric.microsoft.com/v1/workspaces/<WORKSPACE_ID>/userDataFunctions/<ID_DA_UDF>/functions/fn_confirmar_recebimento/invoke` com corpo `{"recebimentoId": "<recebimento_id>"}` e o token do `az` (recurso `https://api.fabric.microsoft.com`).
+   - `<ID_DA_UDF>`: 🧵 abrir o `udf_aurora`; URL `.../userdatafunctions/<ID>/...` (ou a lista de itens da 9.3).
+   - `<recebimento_id>`: `SELECT recebimento_id, setor, competencia FROM gold.fato_recebimentos WHERE message_id IS NOT NULL;` no `wh_aurora`.
+   - Saída `✅ <Setor> confirmado...`; uma linha nova em `gold.confirmacoes`; em até 1 minuto o setor recebe a resposta **na mesma conversa** do e-mail.
+   - Executar de novo com o mesmo ID → `já foi confirmado em ...`, sem novo envio.
+
+> ⚠️ As regras das User Data Functions: alias de conexão só com letras e números, parâmetros sem `_` (por isso `recebimentoId`), parâmetro opcional com padrão `""` (não `None`), e intervalo de cerca de 1–2 minutos entre duas publicações.
 
 ## 🧵 11. Fabric App
 
@@ -435,6 +563,12 @@ Conectar o workspace ao GitHub depois que os itens existirem.
 
 | Sintoma | Causa | Solução |
 |---|---|---|
+| Publicar a User Data Function: `InvalidAlphaNumericString` | Alias de conexão com `_` (ex.: `wh_aurora`) | Alias só com letras e números (`whaurora`) |
+| Publicar a User Data Function: `input parameter ... cannot contain an underscore` / `This default value is not allowed` | Parâmetro com `_` ou com padrão `None` | Nomes em camelCase (`recebimentoId`) e padrão `""` |
+| Publicar a User Data Function: `FabricUdfLibraryNotFoundInImportList` | `libraries.public` vazio no `definition.json` | Incluir `{"name": "fabric-user-data-functions", "type": "PYPI", "version": "1.0"}` |
+| Publicar a User Data Function: `DeployCooldownBlock` | Duas publicações seguidas | Esperar os segundos indicados na mensagem |
+| `Invalid column name 'message_id'` ao alterar ou executar a `sp_carregar_registros` logo depois da coluna nova chegar na Bronze | Metadados da coluna ainda não sincronizados / `SELECT` da coluna nova no mesmo lote do `EXEC` | `DROP PROCEDURE gold.sp_carregar_registros;` e criar de novo; consultar a tabela num lote separado do `EXEC` |
+| Consulta ao modelo: "Failed to resolve name 'fato_recebimentos'" e medidas novas com "cannot be determined", logo depois do `enviar` | Tabela Direct Lake adicionada pelo TMDL ainda não enquadrada | Atualizar o modelo (**`sm_aurora` → ⋯ → Atualizar agora** ou `POST .../datasets/<MODELO_ID>/refreshes`) |
 | "Não é possível criar agentes de dados nesse espaço de trabalho: um administrador precisa alterar o tipo de SKU" | Workspace na capacidade trial | Usar capacidade paga F2+ |
 | Aba **Capacidade da Malha** só mostra **Comprar** | Capacidade criada em outro tenant | Usar Azure e Fabric no mesmo tenant |
 | Opção **Fabric** cinza em Tipo de workspace | Nenhuma capacidade Fabric visível para a conta | Ver as duas linhas acima |

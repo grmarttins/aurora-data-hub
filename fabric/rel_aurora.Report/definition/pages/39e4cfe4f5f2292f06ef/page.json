@@ -1,0 +1,146 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "39e4cfe4f5f2292f06ef",
+  "displayName": "Recebimentos",
+  "width": 1440,
+  "height": 900,
+  "displayOption": "FitToPage",
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "recCaixaEntrada",
+      "target": "1fe968b8f909de0da32f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "2198a43bfcd85415850e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "2a3a7fbba89b63aa4bb0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "2ab934c0b1ebae571102",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "4e343f2bfba88a2d102f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "577f6e6dc23968796f4f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "609412ff710c49abfe65",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "83c426ae15a49d318703",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "baac3826991a18552a83",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "cada6720c50264742886",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "ef0e2938834dc83b0da9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recCaixaEntrada",
+      "target": "f9213490bb633c28b81c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "1fe968b8f909de0da32f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "2198a43bfcd85415850e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "2a3a7fbba89b63aa4bb0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "2ab934c0b1ebae571102",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "4e343f2bfba88a2d102f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "577f6e6dc23968796f4f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "609412ff710c49abfe65",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "80427e2e3ce9a61e3199",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "83c426ae15a49d318703",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "baac3826991a18552a83",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "cada6720c50264742886",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "ef0e2938834dc83b0da9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "f9213490bb633c28b81c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "recBotaoConfirmar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "recEditarMensagem",
+      "target": "recCaixaEntrada",
+      "type": "NoFilter"
+    }
+  ]
+}

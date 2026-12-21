@@ -25,7 +25,7 @@ HTML_VISUAL = "htmlContent443BE3AD55E043BF878BED274D3A6855"
 SCHEMA_V = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json"
 LARG, ALT = 1440, 900
 CORES = ["#18181B", "#52525B", "#A1A1AA", "#D4D4D8", "#E7E7E4"]
-ORDEM = ["Visão geral", "Vendas", "Logística", "Financeiro", "RH", "Marketing"]
+ORDEM = ["Visão geral", "Vendas", "Logística", "Financeiro", "RH", "Marketing", "Recebimentos"]
 
 # ===================================================================== ícones (SVG 24x24, traço)
 def _svg(corpo, tam=18):
@@ -52,6 +52,8 @@ ICONES = {
     "users": "<circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/>",
     "calendar": "<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/>",
     "alert": "<path d='M12 3 2 20h20z'/><path d='M12 10v4M12 17h.01'/>",
+    "mail": "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/>",
+    "send": "<path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/>",
     "money": "<rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/>",
 }
 def icone(nome, tam=18): return _svg(ICONES[nome], tam)
@@ -169,6 +171,38 @@ body{font-size:12px}
 .hb h1{font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}.hb p{font-size:11px;line-height:15px;color:#8A8A85;white-space:nowrap}
 .pill{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #E7E7E4;border-radius:10px;padding:8px 12px;font-size:11.5px;color:#3F3F46;white-space:nowrap}
 .pill .dt{width:7px;height:7px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px #E9F7EE}
+/* recebimentos: grade por competência */
+.gd{flex:1;display:grid;grid-template-columns:72px repeat(12,1fr);align-content:space-between;row-gap:2px;column-gap:4px;min-height:0;overflow:hidden;font-size:10px}
+.gd .h{font-size:9.5px;color:#8A8A85;text-align:center}
+.gd .r{color:#3F3F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.gd i{height:13px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;animation:up .4s ease both}
+.gd i.g{background:#18181B;color:#fff}.gd i.n{background:#D6D6D2;color:#3F3F46}.gd i.o{background:#FEF3E2;color:#B45309}.gd i.f{background:#F6F6F4}
+.lgx{display:flex;flex:none;gap:14px;font-size:9.5px;color:#52525B;margin-top:4px;white-space:nowrap}
+.lgx span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+/* recebimentos: detalhe do recebimento (o campo de edição e o botão são visuais nativos por cima) */
+.dt1{display:flex;flex:none;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #EFEFEC;animation:fade .4s ease both}
+.dt1 .ic{width:40px;height:40px}
+.dt1 b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.15px}
+.dt1 small{font-size:10.5px;color:#8A8A85}
+.dt1 .ch{margin-left:auto}
+.arq{display:flex;flex:none;align-items:center;gap:10px;border:1px solid #EFEFEC;border-radius:10px;padding:9px 12px;margin-top:12px;animation:up .4s ease both}
+.arq .x{width:28px;height:32px;border-radius:6px;background:#18181B;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.arq b{display:block;font-size:11.5px}.arq small{font-size:10px;color:#8A8A85}.arq .ch{margin-left:auto}
+.sec{flex:none;font-size:9px;font-weight:700;letter-spacing:1px;color:#A1A1AA;margin:16px 0 10px}
+.tl{position:relative;flex:none;display:flex;flex-direction:column;gap:12px}
+.tl:before{content:'';position:absolute;left:11px;top:10px;bottom:10px;width:2px;background:#EFEFEC}
+.st{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;position:relative;animation:up .45s ease both}
+.dot{width:24px;height:24px;border-radius:50%;background:#18181B;color:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
+.dot svg{width:11px;height:11px}
+.st.wt .dot{background:#fff;border:2px dashed #A1A1AA}
+.st b{font-size:11.5px;font-weight:600}.st small{display:block;font-size:10px;color:#8A8A85}
+.st time{font-size:10.5px;color:#6B6B66;white-space:nowrap}
+.bb{flex:1;min-height:0;overflow:hidden;white-space:pre-line;background:#F6F6F4;border:1px solid #EFEFEC;border-radius:4px 14px 14px 14px;padding:11px 14px;font-size:11.5px;line-height:1.5;color:#27272A;animation:up .5s ease .2s both}
+.bb .rh{display:flex;justify-content:space-between;white-space:normal;font-size:10px;color:#8A8A85;margin-bottom:4px}
+.ed{flex:none;height:124px;padding-top:12px;font-size:9px;font-weight:700;letter-spacing:1px;color:#A1A1AA}
+.ed span{font-weight:400;letter-spacing:0;font-size:10px}
+.vz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8A8A85;font-size:12px;text-align:center}
+.vz .ic{width:46px;height:46px}
 """.strip()
 
 # ===================================================================== DAX helpers
@@ -182,6 +216,8 @@ def fmt(expr, tipo):
         return (f'( VAR __f = {expr} RETURN IF ( ISBLANK ( __f ), "–", '
                 f'IF ( ABS ( __f ) >= 1000000, FORMAT ( __f / 1000000, "#,0.0", "pt-BR" ) & " mi", '
                 f'IF ( ABS ( __f ) >= 100000, FORMAT ( __f / 1000, "#,0", "pt-BR" ) & " mil", IF ( ABS ( __f ) >= 1000, FORMAT ( __f / 1000, "#,0.0", "pt-BR" ) & " mil", FORMAT ( __f, "#,0", "pt-BR" ) ) ) ) ) )')
+    if tipo == "seg":   # segundos -> "17 s" / "2,5 min"
+        return (f'( VAR __f = {expr} RETURN IF ( ISBLANK ( __f ), "–", IF ( __f >= 90, FORMAT ( __f / 60, "0.0", "pt-BR" ) & " min", FORMAT ( __f, "0", "pt-BR" ) & " s" ) ) )')
     mascara = {"int": "#,0", "pct": "0.0%", "pct0": "0%", "dec1": "0.0", "dec2": "0.00"}[tipo]
     return f'( VAR __f = {expr} RETURN IF ( ISBLANK ( __f ), "–", FORMAT ( __f, "{mascara}", "pt-BR" ) ) )'
 
@@ -217,13 +253,13 @@ def cab(titulo, sub, extra='""'):
 
 # ===================================================================== widgets
 def w_kpis(itens):
-    """itens: (rotulo, icone, medida, tipo, inverso, sub_dax)"""
+    """itens: (rotulo, icone, medida, tipo, inverso, sub_dax); inverso=None -> sem chip de variação"""
     partes = []
     for k, (rot, ic, med, tipo, inv, sub) in enumerate(itens):
         partes.append(f"""
 VAR __k{k} =
     VAR __vv = {fmt(med, tipo)}
-    {delta(med, inv)}
+    {delta(med, inv) if inv is not None else 'VAR __chip = ""'}
     RETURN "<div class='kc' style='animation-delay:{k * 90}ms'><div class='ic'>{icone(ic)}</div><div class='kb'><div class='lb'>{rot}</div>"
         & "<div class='vr'><span class='vl'>" & __vv & "</span>" & __chip & "</div><div class='sb'>" & {sub} & "</div></div></div>"
 """)
@@ -519,11 +555,13 @@ MEDIDAS["Html Marketing Extra"] = w_dist("Conversões por canal", "Leads convert
 
 # ---------------- barra lateral e cabeçalho (uma medida por página)
 SIDE_ITENS = [("Visão geral", "home", 108), ("Vendas", "vendas", 184), ("Logística", "logistica", 226),
-              ("Financeiro", "financeiro", 268), ("RH", "rh", 310), ("Marketing", "marketing", 352)]
+              ("Financeiro", "financeiro", 268), ("RH", "rh", 310), ("Marketing", "marketing", 352),
+              ("Recebimentos", "mail", 428)]
 SIDE_H = ALT
 SUB = {"Visão geral": "Resumo das cinco áreas da Aurora", "Vendas": "Receita, pedidos, canais e equipe comercial",
        "Logística": "Entregas, prazos e transportadoras", "Financeiro": "Receitas, despesas, orçamento e pendências",
-       "RH": "Quadro de pessoal, folha e avaliação", "Marketing": "Investimento, leads e campanhas"}
+       "RH": "Quadro de pessoal, folha e avaliação", "Marketing": "Investimento, leads e campanhas",
+       "Recebimentos": "Arquivos dos setores por e-mail e confirmação pela gerência"}
 DATA_REF = ('VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) '
             'VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )')
 
@@ -541,7 +579,7 @@ def w_sidebar(ativa):
 {DATA_REF}
 VAR __meses = CALCULATE ( COUNTROWS ( SUMMARIZE ( fato_vendas, dim_data[ano_mes] ) ), REMOVEFILTERS () )
 RETURN "<div class='sb2'><div class='lo'><i>A</i><div>Aurora<small>Data Hub</small></div></div>"
-    & "<div class='sc' style='top:{pct_alt(86)}'>GERAL</div><div class='sc' style='top:{pct_alt(162)}'>ÁREAS</div>"
+    & "<div class='sc' style='top:{pct_alt(86)}'>GERAL</div><div class='sc' style='top:{pct_alt(162)}'>ÁREAS</div><div class='sc' style='top:{pct_alt(406)}'>OPERAÇÃO</div>"
     & "{''.join(itens)}"
     & "<div class='up'><div><span>Meses carregados</span><b>" & __meses & "/12</b></div><div class='tk'><div class='fl' style='width:"
     & FORMAT ( MIN ( __meses / 12, 1 ) * 100, "0", "en-US" ) & "%'></div></div>"
@@ -558,7 +596,106 @@ RETURN "<div class='hb'><div><h1>{pagina}</h1><p>{SUB[pagina]}</p></div>"
 """
 
 
-SLUG = {"Visão geral": "Geral", "Vendas": "Vendas", "Logística": "Logistica", "Financeiro": "Financeiro", "RH": "RH", "Marketing": "Marketing"}
+# ---------------- Recebimentos (registros do Logic App: gold.fato_recebimentos / fato_mensagens)
+# Competência atual = mês mais recente com e-mail registrado ou com dados carregados.
+COMP_ATUAL = (DATA_REF + ' VAR __cu = MAXX ( { CALCULATE ( MAX ( fato_recebimentos[competencia] ), REMOVEFILTERS () ), '
+              'FORMAT ( __dt, "yyyy-mm" ) }, [Value] ) '
+              'VAR __cun = FORMAT ( DATE ( VALUE ( LEFT ( __cu, 4 ) ), VALUE ( RIGHT ( __cu, 2 ) ), 1 ), "mmm/yyyy", "pt-BR" )')
+FATO_SETOR = {"vendas": "fato_vendas", "logistica": "fato_entregas", "financeiro": "fato_financeiro", "rh": "fato_rh", "marketing": "fato_marketing"}
+
+
+def dados_setor(setor, comp):
+    """Linhas carregadas no fato do setor para a competência (AAAA-MM)."""
+    casos = ", ".join(f'"{k}", CALCULATE ( COUNTROWS ( {t} ), REMOVEFILTERS (), dim_data[ano_mes] = {comp} )' for k, t in FATO_SETOR.items())
+    return f"SWITCH ( {setor}, {casos}, BLANK () )"
+
+
+ICONE_SETOR = "SWITCH ( __s, " + ", ".join(f'"{k}", "{icone(k)}"' for k in FATO_SETOR) + f', "{icone("users")}" )'
+REC_COMP = "REMOVEFILTERS ( dim_data ), fato_recebimentos[competencia] = __cu"
+SETORES_OK = ('VAR __cm = CALCULATE ( MAX ( fato_recebimentos[competencia] ), REMOVEFILTERS () ) '
+              'RETURN COUNTROWS ( FILTER ( VALUES ( dim_setor[setor] ), CALCULATE ( COUNTROWS ( fato_recebimentos ), REMOVEFILTERS ( dim_data ), '
+              'fato_recebimentos[competencia] = __cm, fato_recebimentos[status] <> "invalido" ) > 0 ) )')
+
+MEDIDAS["Html Recebimentos KPIs"] = w_kpis([
+    ("Setores que enviaram", "check", SETORES_OK, "int", None, '"de " & COUNTROWS ( dim_setor ) & " na competência mais recente"'),
+    ("E-mails recebidos", "mail", "COUNTROWS ( fato_recebimentos )", "int", None, sub_txt("", "SUM ( fato_recebimentos[qtd_anexos_validos] )", "int", " anexos processados")),
+    ("A conferir", "alert", "[Recebimentos pendentes]", "int", None, '"aguardando a confirmação da gerência"'),
+    ("Tempo até confirmar", "clock", "[Horas até confirmar]", "dec1", None, '"horas, da chegada à confirmação"'),
+    ("Mensagens enviadas", "send", "COUNTROWS ( fato_mensagens )", "int", None,
+     sub_txt("", 'CALCULATE ( COUNTROWS ( fato_mensagens ), fato_mensagens[status] <> "enviado" ) + 0', "int", " com falha")),
+])
+
+# Detalhe do e-mail selecionado na caixa de entrada (tabela nativa). A parte de baixo do cartão fica livre para o
+# campo "Editar mensagem" (segmentação de entrada) e o botão "Confirmar e enviar mensagem" (função de dados udf_aurora).
+OK_SVG = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-10'/></svg>"
+MEDIDAS["Html Recebimentos Detalhe"] = f"""
+VAR __um = HASONEVALUE ( fato_recebimentos[recebimento_id] )
+VAR __s = SELECTEDVALUE ( fato_recebimentos[setor] )
+VAR __nome = COALESCE ( LOOKUPVALUE ( dim_setor[nome_setor], dim_setor[setor], __s ), __s )
+VAR __assunto = SELECTEDVALUE ( fato_recebimentos[assunto] )
+VAR __rec = SELECTEDVALUE ( fato_recebimentos[recebido_em] )
+VAR __proc = SELECTEDVALUE ( fato_recebimentos[processado_em] )
+VAR __comp = SELECTEDVALUE ( fato_recebimentos[competencia] )
+VAR __arq = SELECTEDVALUE ( fato_recebimentos[anexos_validos] )
+VAR __inv = SUM ( fato_recebimentos[qtd_anexos_invalidos] )
+VAR __linhas = {dados_setor("__s", "__comp")}
+VAR __conf = CALCULATE ( MIN ( confirmacoes[confirmado_em] ) )
+VAR __enviada = CALCULATE ( MAX ( confirmacoes[mensagem] ) )
+VAR __compn = IF ( LEN ( __comp ) = 7, FORMAT ( DATE ( VALUE ( LEFT ( __comp, 4 ) ), VALUE ( RIGHT ( __comp, 2 ) ), 1 ), "mmmm/yyyy", "pt-BR" ) )
+VAR __passo = "<div class='st' style='animation-delay:"
+VAR __tl =
+    __passo & "150ms'><div class='dot'>{OK_SVG}</div><div><b>E-mail recebido</b><small>Pasta aurora do Outlook · gatilho do Logic App</small></div><time>" & FORMAT ( __rec, "dd/mm · hh:nn" ) & "</time></div>"
+    & __passo & "230ms'><div class='dot'>{OK_SVG}</div><div><b>Anexo salvo no Data Lake</b><small>entrada-email/" & __s & "/" & {txt("__arq")} & "</small></div><time>" & FORMAT ( __proc, "dd/mm · hh:nn" ) & "</time></div>"
+    & IF ( __linhas > 0,
+        __passo & "310ms'><div class='dot'>{OK_SVG}</div><div><b>Dados carregados no painel</b><small>pl_aurora_diario · " & FORMAT ( __linhas, "#,0", "pt-BR" ) & " linhas de " & __compn & "</small></div><time>✓</time></div>",
+        "<div class='st wt' style='animation-delay:310ms'><div class='dot'></div><div><b>Dados carregados no painel</b><small>aguardando a próxima carga diária</small></div><time>—</time></div>" )
+    & IF ( ISBLANK ( __conf ),
+        "<div class='st wt' style='animation-delay:390ms'><div class='dot'></div><div><b>Confirmação da gerência</b><small>Confira os dados e envie a mensagem ao setor</small></div><time>—</time></div>",
+        __passo & "390ms'><div class='dot'>{OK_SVG}</div><div><b>Confirmado pela gerência</b><small>Mensagem enviada ao setor por e-mail</small></div><time>" & FORMAT ( __conf, "dd/mm · hh:nn" ) & "</time></div>" )
+VAR __texto = IF ( ISBLANK ( __conf ), [Rascunho mensagem], __enviada )
+RETURN
+    "<div class='root'>" & {cab("Detalhe do recebimento", "E-mail selecionado na caixa de entrada")}
+    & IF ( NOT __um,
+        "<div class='vz'><div class='ic'>{icone("mail")}</div><div><b>Selecione um e-mail na caixa de entrada</b><br>para ver a linha do tempo e confirmar o recebimento.</div></div>",
+        "<div class='dt1'><div class='ic'>" & {ICONE_SETOR} & "</div><div><b>" & {txt("__assunto")} & "</b><small>Equipe de " & __nome & " · " & FORMAT ( __rec, "ddd, dd/mm/yyyy hh:nn", "pt-BR" ) & "</small></div>"
+        & IF ( ISBLANK ( __conf ), "<span class='ch o'>A conferir</span>", "<span class='ch g'>Confirmado</span>" ) & "</div>"
+        & "<div class='arq'><div class='x'>XLSX</div><div><b>" & COALESCE ( {txt("__arq")}, "sem anexo válido" ) & "</b><small>competência " & __compn & IF ( __linhas > 0, " · " & FORMAT ( __linhas, "#,0", "pt-BR" ) & " linhas" ) & "</small></div>"
+        & IF ( __inv > 0, "<span class='ch r'>" & __inv & " recusado(s)</span>", "<span class='ch g'>válido</span>" ) & "</div>"
+        & "<div class='sec'>LINHA DO TEMPO</div><div class='tl'>" & __tl & "</div>"
+        & "<div class='sec'>MENSAGEM PARA O SETOR</div>"
+        & "<div class='bb'><div class='rh'><span>Para: <b>Equipe de " & __nome & "</b> · RE: " & {txt("__assunto")} & "</span><span>"
+        & IF ( ISBLANK ( __conf ), "Rascunho automático", "Enviada em " & FORMAT ( __conf, "dd/mm hh:nn" ) ) & "</span></div>" & {txt("__texto")} & "</div>"
+        & IF ( ISBLANK ( __conf ),
+            "<div class='ed'>EDITAR MENSAGEM <span>· opcional: em branco, o rascunho acima é enviado</span></div>",
+            "<div class='ed' style='height:56px'>MENSAGEM JÁ ENVIADA <span>· um novo clique no botão não envia de novo</span></div>" ) )
+    & "</div>"
+"""
+
+MEDIDAS["Html Recebimentos Grade"] = f"""
+{COMP_ATUAL}
+VAR __ano = IF ( HASONEVALUE ( dim_data[ano] ), VALUES ( dim_data[ano] ), YEAR ( __dt ) )
+VAR __meses = ADDCOLUMNS ( GENERATESERIES ( 1, 12, 1 ), "__am", __ano & "-" & FORMAT ( [Value], "00" ) )
+VAR __cab = "<span></span>" & CONCATENATEX ( __meses, "<span class='h'>" & FORMAT ( DATE ( __ano, [Value], 1 ), "mmm", "pt-BR" ) & "</span>", "", [Value], ASC )
+VAR __linhas = CONCATENATEX ( SUMMARIZE ( dim_setor, dim_setor[setor], dim_setor[nome_setor], dim_setor[ordem] ),
+    VAR __o = dim_setor[ordem]
+    RETURN "<span class='r'>" & dim_setor[nome_setor] & "</span>" & CONCATENATEX ( __meses,
+        VAR __am = [__am]
+        VAR __log = CALCULATE ( COUNTROWS ( fato_recebimentos ), REMOVEFILTERS ( dim_data ), fato_recebimentos[competencia] = __am, fato_recebimentos[status] <> "invalido" )
+        VAR __dados = {dados_setor("dim_setor[setor]", "__am")}
+        VAR __cl = IF ( __log > 0, "g", IF ( __am > __cu, "f", IF ( __dados > 0, "n", "o" ) ) )
+        RETURN "<i class='" & __cl & "' style='animation-delay:" & ( __o * 40 + [Value] * 15 ) & "ms' title='" & __am & "'>"
+            & SWITCH ( __cl, "g", "✓", "n", "•", "o", "!", "" ) & "</i>",
+        "", [Value], ASC ),
+    "", dim_setor[ordem], ASC )
+RETURN
+    "<div class='root'>" & {cab("Envios por competência", "Quem mandou o arquivo de cada mês", "\"<span class='ch n' style='margin-left:auto;margin-right:8px'>\" & __ano & \"</span>\"")}
+        & "<div class='gd'>" & __cab & __linhas & "</div>"
+        & "<div class='lgx'><span style='--c:#18181B'>✓ recebido por e-mail</span><span style='--c:#D6D6D2'>• carregado sem registro</span>"
+        & "<span style='--c:#FEF3E2'>! pendente</span></div></div>"
+"""
+
+SLUG = {"Visão geral": "Geral", "Vendas": "Vendas", "Logística": "Logistica", "Financeiro": "Financeiro", "RH": "RH", "Marketing": "Marketing",
+        "Recebimentos": "Recebimentos"}
 for p in ORDEM:
     MEDIDAS[f"Html Menu {SLUG[p]}"] = w_sidebar(p)
     MEDIDAS[f"Html Cabecalho {SLUG[p]}"] = w_header(p)
@@ -576,6 +713,20 @@ LAYOUT = {  # bloco -> (x, y, w, h, sem_moldura)
     "Tabela": (X, 716, 776, 172, False),
     "Extra": (XR, 716, WR, 172, False),
 }
+LAYOUT_PAGINA = {
+    "Recebimentos": {
+        "KPIs": (X, 76, W, 100, True),
+        "Grade": (X, 664, 584, 224, False),
+        "Detalhe": (840, 188, 588, 700, False),
+    },
+}
+# Visuais nativos da página Recebimentos (nome fixo para as interações e para preservar o que for configurado no navegador)
+CAIXA = ("recCaixaEntrada", (X, 188, 584, 464))
+EDITAR = ("recEditarMensagem", (856, 780, 556, 44))
+BOTAO = ("recBotaoConfirmar", (856, 832, 556, 42))
+# Ação do botão: função de dados fn_confirmar_recebimento do item udf_aurora (IDs: URL do item no Fabric, ou a lista de itens da API)
+WORKSPACE_ID = "611163e5-064a-4888-ac97-d4b77230c0e2"
+UDF_ID = "6c9c8967-1802-47ec-9fbc-936f2a7d5be4"
 
 # ===================================================================== tema
 TEMA = {
@@ -668,6 +819,96 @@ def botao_nav(destino, x, y, w, h, z):
                             "drillFilterOtherVisuals": True}}
 
 
+def col(ent, prop): return {"Column": {"Expression": {"SourceRef": {"Entity": ent}}, "Property": prop}}
+def med(ent, prop): return {"Measure": {"Expression": {"SourceRef": {"Entity": ent}}, "Property": prop}}
+
+
+def titulo_nativo(titulo, sub):
+    """Título e subtítulo dos visuais nativos no mesmo estilo do cabeçalho .hd dos cartões HTML."""
+    return {"title": [{"properties": {"show": lit("true"), "text": s(titulo), "fontColor": cor("#18181B"), "fontSize": lit("12D"),
+                                      "bold": lit("true"), "fontFamily": s("Segoe UI Semibold")}}],
+            "subTitle": [{"properties": {"show": lit("true"), "text": s(sub), "fontColor": cor("#8A8A85"), "fontSize": lit("8D"),
+                                         "fontFamily": s("Segoe UI")}}],
+            "divider": [{"properties": {"show": lit("false")}}]}
+
+
+def visual_caixa(nome, x, y, w, h, z):
+    """Caixa de entrada: tabela nativa. Clicar numa linha filtra o detalhe e o botão (parâmetro recebimentoId)."""
+    campos = [(col("dim_setor", "nome_setor"), "dim_setor.nome_setor", "nome_setor", "Setor", 110),
+              (col("fato_recebimentos", "competencia"), "fato_recebimentos.competencia", "competencia", "Competência", 88),
+              (col("fato_recebimentos", "recebido_em"), "fato_recebimentos.recebido_em", "recebido_em", "Recebido em", 116),
+              (col("fato_recebimentos", "anexos_validos"), "fato_recebimentos.anexos_validos", "anexos_validos", "Arquivo", 150),
+              (med("_Medidas", "Situação gerência"), "_Medidas.Situação gerência", "Situação gerência", "Situação", 90)]
+    proj = [{"field": f, "queryRef": q, "nativeQueryRef": n, "displayName": d} for f, q, n, d, _ in campos]
+    larguras = [{"properties": {"value": lit(f"{lg}D")}, "selector": {"metadata": q}} for _, q, _, _, lg in campos]
+    return {"$schema": SCHEMA_V, "name": nome,
+            "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+            "visual": {"visualType": "tableEx",
+                       "query": {"queryState": {"Values": {"projections": proj}},
+                                 "sortDefinition": {"sort": [{"field": col("fato_recebimentos", "recebido_em"), "direction": "Descending"}],
+                                                    "isDefaultSort": True}},
+                       "objects": {
+                           "grid": [{"properties": {"gridVertical": lit("false"), "gridHorizontal": lit("true"),
+                                                    "gridHorizontalColor": cor("#F3F3F1"), "gridHorizontalWeight": lit("1D"),
+                                                    "rowPadding": lit("9D"), "outlineColor": cor("#EFEFEC"), "outlineWeight": lit("1D")}}],
+                           "columnHeaders": [{"properties": {"fontColor": cor("#8A8A85"), "backColor": cor("#FFFFFF"), "fontSize": lit("8D"),
+                                                             "fontFamily": s("Segoe UI Semibold"), "outline": s("BottomOnly")}}],
+                           "values": [{"properties": {"fontColorPrimary": cor("#27272A"), "backColorPrimary": cor("#FFFFFF"),
+                                                      "fontColorSecondary": cor("#27272A"), "backColorSecondary": cor("#FFFFFF"),
+                                                      "fontSize": lit("9D"), "fontFamily": s("Segoe UI")}}],
+                           "total": [{"properties": {"totals": lit("false")}}],
+                           "columnWidth": larguras},
+                       "visualContainerObjects": {**titulo_nativo("Caixa de entrada", "Clique num e-mail para ver o detalhe e confirmar"),
+                                                  "padding": [{"properties": {"top": lit("12D"), "bottom": lit("8D"), "left": lit("14D"), "right": lit("14D")}}]},
+                       "drillFilterOtherVisuals": True}}
+
+
+def visual_editar(nome, x, y, w, h, z):
+    """Segmentação de entrada (input slicer): texto opcional para o parâmetro mensagem do botão."""
+    return {"$schema": SCHEMA_V, "name": nome,
+            "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+            "visual": {"visualType": "textSlicer",
+                       "objects": {"inputText": [{"properties": {"backShow": lit("true"), "backColor": cor("#FAFAF9"), "backTransparency": lit("0D"),
+                                                                 "borderShow": lit("true"), "borderColor": cor("#E7E7E4"), "borderWidth": lit("1D")}}]},
+                       "visualContainerObjects": {**sem_moldura(), "title": [{"properties": {"show": lit("false")}}]},
+                       "drillFilterOtherVisuals": True}}
+
+
+def acao_confirmar():
+    """visualLink do tipo DataFunction (formato salvo pelo editor do Power BI no navegador).
+    recebimentoId <- medida [Recebimento selecionado]; mensagem <- segmentação de entrada recEditarMensagem (limpa após o envio)."""
+    return {"properties": {
+        "show": lit("true"), "type": s("DataFunction"),
+        "dataFunction": {
+            "kind": "ItemLocation",
+            "byReference": {"itemId": s(UDF_ID), "workspaceId": s(WORKSPACE_ID)},
+            "metadata": {"dataFunction": {
+                "name": "fn_confirmar_recebimento", "autoRefresh": True,
+                "parameters": [
+                    {"name": "recebimentoId", "dataType": "string", "isOptional": False, "defaultValue": None,
+                     "type": "ValueParameter", "value": {"expr": med("_Medidas", "Recebimento selecionado")}},
+                    {"name": "mensagem", "dataType": "string", "isOptional": True, "defaultValue": "",
+                     "type": "SlicerParameter", "slicer": EDITAR[0], "autoClear": True}]}}}}}
+
+
+def visual_botao_confirmar(nome, x, y, w, h, z):
+    """Botão escuro que chama a função de dados (udf_aurora / fn_confirmar_recebimento)."""
+    estados = {"default": "#18181B", "hover": "#27272A", "press": "#3F3F46", "disabled": "#D4D4D8"}
+    return {"$schema": SCHEMA_V, "name": nome,
+            "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+            "visual": {"visualType": "actionButton",
+                       "objects": {"icon": [{"properties": {"show": lit("false")}}],
+                                   "fill": [{"properties": {"show": lit("true")}}] + [
+                                       {"properties": {"fillColor": cor(c), "transparency": lit("0D")}, "selector": {"id": k}} for k, c in estados.items()],
+                                   "outline": [{"properties": {"show": lit("false")}}],
+                                   "shape": [{"properties": {"roundEdge": lit("10D")}}],
+                                   "text": [{"properties": {"show": lit("true")}},
+                                            {"properties": {"text": s("Confirmar e enviar mensagem"), "fontColor": cor("#FFFFFF"), "fontSize": lit("11D"),
+                                                            "fontFamily": s("Segoe UI Semibold"), "bold": lit("true")}, "selector": {"id": "default"}}]},
+                       "visualContainerObjects": {**sem_moldura(), "visualLink": [acao_confirmar()]},
+                       "drillFilterOtherVisuals": True}}
+
+
 def gerar_relatorio():
     # tema
     pasta_tema = RELATORIO / "StaticResources" / "RegisteredResources"
@@ -687,6 +928,18 @@ def gerar_relatorio():
     for pj in glob.glob(str(DEF / "pages" / "*" / "page.json")):
         p = ler(pj); paginas[p["displayName"]] = (p["name"], os.path.dirname(pj), pj, p)
 
+    for nome in [n for n in ORDEM if n not in paginas]:   # páginas novas (copia o filtro de ano da Visão geral)
+        if True:
+            pid = secrets.token_hex(10); pasta = str(DEF / "pages" / pid); pj = os.path.join(pasta, "page.json")
+            base = paginas["Visão geral"][1]
+            for vj in glob.glob(os.path.join(base, "visuals", "*", "visual.json")):
+                v = ler(vj)
+                if v["visual"]["visualType"] == "slicer" and "dim_data" in json.dumps(v["visual"].get("query", {})):
+                    v["name"] = secrets.token_hex(10)
+                    gravar(os.path.join(pasta, "visuals", v["name"], "visual.json"), v)
+            p = {"$schema": ler(paginas["Visão geral"][2])["$schema"], "name": pid, "displayName": nome}
+            paginas[nome] = (pid, pasta, pj, p)
+
     for nome in ORDEM:
         pid, pasta, pj, p = paginas[nome]
         p["width"], p["height"], p["displayOption"] = LARG, ALT, "FitToPage"
@@ -702,7 +955,8 @@ def gerar_relatorio():
                 slicers.append((vj, v))
             else:
                 shutil.rmtree(os.path.dirname(vj))
-        for (vj, v), x in zip(sorted(slicers, key=lambda t: t[1]["position"]["x"]), [1072, 1256]):
+        xs = [1072, 1256] if len(slicers) > 1 else [1256]
+        for (vj, v), x in zip(sorted(slicers, key=lambda t: t[1]["position"]["x"]), xs):
             v["position"].update({"x": x, "y": 18, "width": 172, "height": 40, "z": 900, "tabOrder": 900})
             obj = v["visual"].setdefault("objects", {})   # mesmo formato nos dois filtros
             obj["header"] = [{"properties": {"show": lit("false"), "textSize": lit("8D"), "fontColor": cor("#8A8A85"),
@@ -717,13 +971,27 @@ def gerar_relatorio():
             gravar(vj, v)
         slug = SLUG[nome]
         itens = [(f"Html Menu {slug}", 0, 0, 232, SIDE_H, False), (f"Html Cabecalho {slug}", X, 12, 800, 52, False)]
-        itens += [(f"Html {slug} {bloco}", *LAYOUT[bloco][:4], not LAYOUT[bloco][4]) for bloco in LAYOUT]
+        lay = LAYOUT_PAGINA.get(nome, LAYOUT)
+        itens += [(f"Html {slug} {bloco}", *lay[bloco][:4], not lay[bloco][4]) for bloco in lay]
         for z, (medida, x, y, w, h, moldura) in enumerate(itens):
             vid, v = visual_html(medida, x, y, w, h, 10 + z, moldura)
             gravar(os.path.join(pasta, "visuals", vid, "visual.json"), v)
         for i, (dest, _, top) in enumerate(SIDE_ITENS):
             vid, v = botao_nav(paginas[dest][0], 16, top, 200, 36, 1000 + i)
             gravar(os.path.join(pasta, "visuals", vid, "visual.json"), v)
+        p.pop("visualInteractions", None)
+        if nome == "Recebimentos":
+            nativos = [(CAIXA, visual_caixa, 500), (EDITAR, visual_editar, 950), (BOTAO, visual_botao_confirmar, 960)]
+            for (vnome, (x, y, w, h)), fabrica, z in nativos:
+                v = fabrica(vnome, x, y, w, h, z)
+                gravar(os.path.join(pasta, "visuals", vnome, "visual.json"), v)
+            # a caixa de entrada filtra só o detalhe, o campo de edição e o botão
+            alvos = [n for n in os.listdir(os.path.join(pasta, "visuals")) if n not in (CAIXA[0], EDITAR[0], BOTAO[0])]
+            detalhe = [n for n in alvos if "Html Recebimentos Detalhe" in json.dumps(ler(os.path.join(pasta, "visuals", n, "visual.json")))]
+            p["visualInteractions"] = [{"source": CAIXA[0], "target": n, "type": "NoFilter"} for n in alvos if n not in detalhe]
+            p["visualInteractions"] += [{"source": EDITAR[0], "target": n, "type": "NoFilter"}
+                                        for n in os.listdir(os.path.join(pasta, "visuals")) if n != EDITAR[0]]
+        gravar(pj, p)
 
     pages_json = DEF / "pages" / "pages.json"
     pj = ler(pages_json); pj["pageOrder"] = [paginas[n][0] for n in ORDEM]; pj["activePageName"] = paginas["Visão geral"][0]
