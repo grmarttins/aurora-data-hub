@@ -1,0 +1,96 @@
+/// Confirmações de recebimento feitas pela gerência no painel (gravadas pela função fn_confirmar_recebimento).
+table confirmacoes
+	lineageTag: 59517fb6-33cb-4f82-8e9d-4ae235eeeb35
+	sourceLineageTag: [gold].[confirmacoes]
+
+	column confirmacao_id
+		dataType: string
+		isHidden
+		lineageTag: 6fd8d9e4-15dc-4d70-a355-def186d85362
+		sourceLineageTag: confirmacao_id
+		summarizeBy: none
+		sourceColumn: confirmacao_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column recebimento_id
+		dataType: string
+		isHidden
+		lineageTag: de33ad53-256a-4221-8947-393669a5e1db
+		sourceLineageTag: recebimento_id
+		summarizeBy: none
+		sourceColumn: recebimento_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		isHidden
+		lineageTag: bbd518da-c3e7-49c4-aa3e-f3343538ddb8
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 1dcb92b2-06ef-4e51-be48-7b258c2f1e35
+		sourceLineageTag: competencia
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 2d0a6596-91e9-48ae-8f4e-df11100bfaf8
+		sourceLineageTag: confirmado_em
+		summarizeBy: none
+		sourceColumn: confirmado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmado_por
+		dataType: string
+		lineageTag: 4dd0ebb6-7bbd-4142-86f6-e847e5616737
+		sourceLineageTag: confirmado_por
+		summarizeBy: none
+		sourceColumn: confirmado_por
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensagem
+		dataType: string
+		lineageTag: c13256aa-e60a-4cc3-aec6-6e8c14f682ed
+		sourceLineageTag: mensagem
+		summarizeBy: none
+		sourceColumn: mensagem
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensagem_editada
+		dataType: boolean
+		lineageTag: 40968394-1322-4508-a19b-ec6333c975d1
+		sourceLineageTag: mensagem_editada
+		summarizeBy: none
+		sourceColumn: mensagem_editada
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 53f08fdb-8844-444a-9a05-bca1644c9949
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition confirmacoes = entity
+		mode: directLake
+		source
+			entityName: confirmacoes
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'

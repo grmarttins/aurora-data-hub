@@ -1,0 +1,39 @@
+/// Setores que enviam o arquivo mensal por e-mail (lista fixa).
+table dim_setor
+	lineageTag: 61b3228d-f503-4bd9-9e1e-e60f237fed8f
+	sourceLineageTag: [gold].[dim_setor]
+
+	column setor
+		dataType: string
+		lineageTag: c35f9c7b-615e-49bd-a401-2bea578baf14
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_setor
+		dataType: string
+		lineageTag: b22d8b97-5b5f-4e6a-a656-1a305bc870c7
+		sourceLineageTag: nome_setor
+		summarizeBy: none
+		sourceColumn: nome_setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 95de3ea2-ef84-4e4e-9822-130abc3db51c
+		sourceLineageTag: ordem
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_setor = entity
+		mode: directLake
+		source
+			entityName: dim_setor
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'

@@ -7,6 +7,8 @@ Usa o token do Azure CLI (rode `az login` antes), então não guarda segredo nen
     python scripts/fabric_modelo.py criar-relatorio     # cria rel_aurora a partir de fabric/rel_aurora.Report/
     python scripts/fabric_modelo.py baixar-relatorio
     python scripts/fabric_modelo.py enviar-relatorio
+    python scripts/fabric_modelo.py enviar-udf          # fabric/udf_aurora.UserDataFunction/ -> udf_aurora (cria se não existir)
+    python scripts/fabric_modelo.py baixar-udf
 
 Os arquivos seguem o mesmo formato do Git integration (TMDL e PBIR).
 """
@@ -23,10 +25,12 @@ from pathlib import Path
 WORKSPACE_ID = "611163e5-064a-4888-ac97-d4b77230c0e2"
 MODELO_ID = "ab7ec9d9-82bd-4922-b4db-554d23e2462f"
 RELATORIO_NOME = "rel_aurora"
+UDF_NOME = "udf_aurora"
 
 RAIZ = Path(__file__).resolve().parent.parent / "fabric"
 PASTA_MODELO = RAIZ / "sm_aurora.SemanticModel"
 PASTA_RELATORIO = RAIZ / "rel_aurora.Report"
+PASTA_UDF = RAIZ / "udf_aurora.UserDataFunction"
 API = "https://api.fabric.microsoft.com/v1"
 WS = f"{API}/workspaces/{WORKSPACE_ID}"
 
@@ -118,12 +122,40 @@ def criar_relatorio():
     print(f"criado: {RELATORIO_NOME} ({id_relatorio()})")
 
 
+def id_udf(criar: bool = False) -> str:
+    _, _, corpo = chamar("GET", f"{WS}/items?type=UserDataFunction")
+    for item in corpo["value"]:
+        if item["displayName"] == UDF_NOME:
+            return item["id"]
+    if not criar:
+        raise SystemExit(f"Item {UDF_NOME} não encontrado no workspace.")
+    status, cab, _ = chamar("POST", f"{WS}/items", {"displayName": UDF_NOME, "type": "UserDataFunction"})
+    if status == 202:
+        aguardar(cab)
+    print(f"criado: {UDF_NOME}")
+    return id_udf()
+
+
+def enviar_udf():
+    """Publica as funções. A API pode responder 200 com status Failed no corpo (ex.: erro de validação do Python)."""
+    partes = [p for p in partes_da_pasta(PASTA_UDF) if not p["path"].startswith("resources/")]
+    status, cab, corpo = chamar("POST", f"{WS}/items/{id_udf(criar=True)}/updateDefinition",
+                                {"definition": {"parts": partes}})
+    if status == 202:
+        corpo = aguardar(cab)
+    if (corpo or {}).get("status") == "Failed":
+        raise SystemExit(f"Publicação falhou: {json.dumps(corpo.get('error'), indent=2, ensure_ascii=False)}")
+    print(f"enviado: {len(partes)} arquivo(s) de {PASTA_UDF.name}")
+
+
 ACOES = {
     "baixar": lambda: baixar_item(f"{WS}/semanticModels/{MODELO_ID}", PASTA_MODELO, "?format=TMDL"),
     "enviar": lambda: enviar_item(f"{WS}/semanticModels/{MODELO_ID}", PASTA_MODELO),
     "criar-relatorio": criar_relatorio,
     "baixar-relatorio": lambda: baixar_item(f"{WS}/reports/{id_relatorio()}", PASTA_RELATORIO),
     "enviar-relatorio": lambda: enviar_item(f"{WS}/reports/{id_relatorio()}", PASTA_RELATORIO),
+    "baixar-udf": lambda: baixar_item(f"{WS}/items/{id_udf()}", PASTA_UDF),
+    "enviar-udf": enviar_udf,
 }
 
 if __name__ == "__main__":

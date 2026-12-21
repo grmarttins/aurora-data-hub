@@ -1,0 +1,131 @@
+/// Mensagens automáticas enviadas (confirmações, insights, alertas e cobranças).
+table fato_mensagens
+	lineageTag: 3ed41f4b-f931-4086-9c37-bddb71bf1fc8
+	sourceLineageTag: [gold].[fato_mensagens]
+
+	column execucao
+		dataType: string
+		lineageTag: 0e662c88-3eae-450f-bdfb-a2895b52fcb0
+		sourceLineageTag: execucao
+		summarizeBy: none
+		sourceColumn: execucao
+
+		annotation SummarizationSetBy = Automatic
+
+	column enviado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 93a78503-caef-4e20-a846-1409b5cc23e1
+		sourceLineageTag: enviado_em
+		summarizeBy: none
+		sourceColumn: enviado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_envio_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8f994227-eed4-483b-b207-b79adf04430e
+		sourceLineageTag: data_envio_key
+		summarizeBy: none
+		sourceColumn: data_envio_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 4e1fa61a-102f-46b9-93de-dbd1fd3ffa71
+		sourceLineageTag: competencia
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		lineageTag: 76156a85-c34a-4720-9c6a-434cdb686f0d
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo
+		dataType: string
+		lineageTag: 47514d06-d56c-4c98-8abc-60dce4405158
+		sourceLineageTag: tipo
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_nome
+		dataType: string
+		lineageTag: a00f91ef-b365-4a5a-a328-13b1444cbaa9
+		sourceLineageTag: tipo_nome
+		summarizeBy: none
+		sourceColumn: tipo_nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		lineageTag: b1e864d1-0ca7-493a-b4a7-4cb8c276825d
+		sourceLineageTag: canal
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column destinatario
+		dataType: string
+		lineageTag: ac207e15-c9e9-4479-8f4a-42c2f3ee8697
+		sourceLineageTag: destinatario
+		summarizeBy: none
+		sourceColumn: destinatario
+
+		annotation SummarizationSetBy = Automatic
+
+	column assunto
+		dataType: string
+		lineageTag: f17f0718-22ec-4f4c-a177-339b168b98d0
+		sourceLineageTag: assunto
+		summarizeBy: none
+		sourceColumn: assunto
+
+		annotation SummarizationSetBy = Automatic
+
+	column texto
+		dataType: string
+		lineageTag: 59e4c333-f391-4a0c-a9c5-c7afc61f9700
+		sourceLineageTag: texto
+		summarizeBy: none
+		sourceColumn: texto
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: e66303d5-4918-4f1d-b1a5-e9d4a6611ec7
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column origem
+		dataType: string
+		lineageTag: 31291d08-962b-4cb5-b4e9-642febb3597e
+		sourceLineageTag: origem
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_mensagens = entity
+		mode: directLake
+		source
+			entityName: fato_mensagens
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'

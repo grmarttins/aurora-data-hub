@@ -1,0 +1,155 @@
+/// E-mails recebidos pelo Logic App: setor, competência, anexos, status e tempo até a confirmação.
+table fato_recebimentos
+	lineageTag: 8d8eae90-8aa0-4de4-a5a6-13bc609563f4
+	sourceLineageTag: [gold].[fato_recebimentos]
+
+	column recebimento_id
+		dataType: string
+		lineageTag: aaf7a89d-4e1e-4889-a51e-fb56c13e5a6a
+		sourceLineageTag: recebimento_id
+		summarizeBy: none
+		sourceColumn: recebimento_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column recebido_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 90cf6a7d-9578-44ab-9b1a-4a90778f4b92
+		sourceLineageTag: recebido_em
+		summarizeBy: none
+		sourceColumn: recebido_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column processado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: f0a78849-f358-4275-8dde-2dacc190b1d7
+		sourceLineageTag: processado_em
+		summarizeBy: none
+		sourceColumn: processado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_recebimento_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: efbbad1e-6da6-44c0-8b09-78be12988e9d
+		sourceLineageTag: data_recebimento_key
+		summarizeBy: none
+		sourceColumn: data_recebimento_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 9b0740e7-0935-44db-ae17-30a410b0a358
+		sourceLineageTag: competencia
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25dff1c2-f7e6-4772-8b1b-41c107a876bd
+		sourceLineageTag: competencia_key
+		summarizeBy: none
+		sourceColumn: competencia_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		lineageTag: 878e1bf8-ee9d-4846-a7d3-3b6291752d76
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column remetente
+		dataType: string
+		lineageTag: 862b42f8-66ff-4432-80fb-b5429eb24491
+		sourceLineageTag: remetente
+		summarizeBy: none
+		sourceColumn: remetente
+
+		annotation SummarizationSetBy = Automatic
+
+	column assunto
+		dataType: string
+		lineageTag: f72f22da-183f-4338-857d-efd6c66d0ddb
+		sourceLineageTag: assunto
+		summarizeBy: none
+		sourceColumn: assunto
+
+		annotation SummarizationSetBy = Automatic
+
+	column anexos_validos
+		dataType: string
+		lineageTag: ce08d22b-ab93-49be-aab4-de27c7103986
+		sourceLineageTag: anexos_validos
+		summarizeBy: none
+		sourceColumn: anexos_validos
+
+		annotation SummarizationSetBy = Automatic
+
+	column anexos_invalidos
+		dataType: string
+		lineageTag: 2182360f-d5ac-4e53-a8eb-4a5497f7d87b
+		sourceLineageTag: anexos_invalidos
+		summarizeBy: none
+		sourceColumn: anexos_invalidos
+
+		annotation SummarizationSetBy = Automatic
+
+	column qtd_anexos_validos
+		dataType: int64
+		formatString: 0
+		lineageTag: cbd4b70b-589b-48cc-81e2-aa7ea4428ffd
+		sourceLineageTag: qtd_anexos_validos
+		summarizeBy: sum
+		sourceColumn: qtd_anexos_validos
+
+		annotation SummarizationSetBy = Automatic
+
+	column qtd_anexos_invalidos
+		dataType: int64
+		formatString: 0
+		lineageTag: 061062b6-a1e2-483e-8b54-05201e1a1d5d
+		sourceLineageTag: qtd_anexos_invalidos
+		summarizeBy: sum
+		sourceColumn: qtd_anexos_invalidos
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: bd76a0ee-f320-4c6c-aa1b-014b69b3e744
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column segundos_ate_confirmacao
+		dataType: int64
+		formatString: 0
+		lineageTag: 4cae9c60-2211-4f8e-bf86-3b7ded130203
+		sourceLineageTag: segundos_ate_confirmacao
+		summarizeBy: none
+		sourceColumn: segundos_ate_confirmacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_recebimentos = entity
+		mode: directLake
+		source
+			entityName: fato_recebimentos
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'

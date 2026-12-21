@@ -60,3 +60,18 @@ relationship 6b62e624-8e11-8f00-002a-133996f4052c
 	fromColumn: fato_entregas.data_prevista_key
 	toColumn: dim_data.data_key
 
+relationship 412d426c-a52c-4349-b7be-a57179009501
+	fromColumn: fato_recebimentos.competencia_key
+	toColumn: dim_data.data_key
+
+relationship 3503f919-fffa-452a-9598-22626be46c60
+	fromColumn: fato_recebimentos.setor
+	toColumn: dim_setor.setor
+
+relationship cc8f96cc-e813-4041-b898-0d19ee388b30
+	fromColumn: fato_mensagens.setor
+	toColumn: dim_setor.setor
+
+relationship 9f8e3e67-06a4-44b6-af86-1e612b4836f6
+	fromColumn: confirmacoes.recebimento_id
+	toColumn: fato_recebimentos.recebimento_id

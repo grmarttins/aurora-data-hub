@@ -240,6 +240,87 @@ table _Medidas
 		displayFolder: Marketing
 		lineageTag: f2e54abb-7532-4d4c-b21a-e521516cd7c5
 
+	/// E-mails de setor já confirmados pela gerência no painel (botão Confirmar e enviar).
+	measure 'Recebimentos confirmados' =
+			DISTINCTCOUNT ( confirmacoes[recebimento_id] ) + 0
+		formatString: #,0
+		displayFolder: Recebimentos
+		lineageTag: 8ea35e47-1ab4-42f2-aa4d-1e09d345a77a
+
+	/// E-mails de setor ainda sem confirmação da gerência.
+	measure 'Recebimentos pendentes' =
+			COUNTROWS ( fato_recebimentos ) - [Recebimentos confirmados]
+		formatString: #,0
+		displayFolder: Recebimentos
+		lineageTag: 651be194-eaa7-4454-aaca-74e36e1859d0
+
+	/// Tempo médio, em horas, entre a chegada do e-mail do setor e a confirmação da gerência. Só conta recebimentos confirmados.
+	measure 'Horas até confirmar' =
+			AVERAGEX (
+			    FILTER (
+			        ADDCOLUMNS ( fato_recebimentos, "@confirmado", CALCULATE ( MIN ( confirmacoes[confirmado_em] ) ) ),
+			        NOT ISBLANK ( [@confirmado] )
+			    ),
+			    DATEDIFF ( fato_recebimentos[recebido_em], [@confirmado], MINUTE ) / 60
+			)
+		formatString: #,0.0
+		displayFolder: Recebimentos
+		lineageTag: 6dfccc87-a904-41d6-aff8-3b305872f1a5
+
+	/// Para um recebimento selecionado: Confirmado (com data, hora e se a mensagem foi editada) ou Pendente.
+	measure 'Status confirmação' =
+			VAR __c = CALCULATE ( MIN ( confirmacoes[confirmado_em] ) )
+			VAR __editada = CALCULATE ( COUNTROWS ( confirmacoes ), confirmacoes[mensagem_editada] = TRUE () ) > 0
+			RETURN
+			    IF (
+			        HASONEVALUE ( fato_recebimentos[recebimento_id] ),
+			        IF (
+			            ISBLANK ( __c ),
+			            "Pendente",
+			            "Confirmado em " & FORMAT ( __c, "dd/mm/yyyy hh:nn" ) & IF ( __editada, " · mensagem editada" )
+			        )
+			    )
+		displayFolder: Recebimentos
+		lineageTag: 2cdf308b-ca38-4872-8a17-34d097bb0e08
+
+	/// Mensagem padrão para o setor do recebimento selecionado. Igual ao rascunho da função fn_confirmar_recebimento (udf_aurora): é o texto enviado quando a gerência não edita a mensagem.
+	measure 'Rascunho mensagem' =
+			VAR __setor = SELECTEDVALUE ( fato_recebimentos[setor] )
+			VAR __nome = COALESCE ( LOOKUPVALUE ( dim_setor[nome_setor], dim_setor[setor], __setor ), __setor )
+			VAR __anexos = TRIM ( SELECTEDVALUE ( fato_recebimentos[anexos_validos] ) )
+			VAR __comp = SELECTEDVALUE ( fato_recebimentos[competencia] )
+			VAR __recebemos =
+			    IF (
+			        __anexos = "",
+			        "Recebemos o seu e-mail",
+			        IF ( CONTAINSSTRING ( __anexos, "," ), "Recebemos os arquivos ", "Recebemos o arquivo " ) & __anexos
+			    )
+			VAR __periodo =
+			    IF (
+			        LEN ( __comp ) = 7,
+			        " de " & FORMAT ( DATE ( VALUE ( LEFT ( __comp, 4 ) ), VALUE ( RIGHT ( __comp, 2 ) ), 1 ), "mmmm", "pt-BR" ) & "/" & LEFT ( __comp, 4 )
+			    )
+			VAR __nl = UNICHAR ( 10 )
+			RETURN
+			    IF (
+			        HASONEVALUE ( fato_recebimentos[recebimento_id] ),
+			        "Olá, equipe de " & __nome & "!" & __nl & __nl
+			            & __recebemos & " e os dados" & __periodo & " já estão no painel Aurora." & __nl & __nl
+			            & "Obrigado pelo envio!" & __nl & "Gerência · Aurora Data Hub"
+			    )
+		displayFolder: Recebimentos
+		lineageTag: f2dd595b-92cb-4c5b-bccf-36c83af39809
+
+	/// ID do e-mail selecionado na caixa de entrada (vazio se nenhum ou mais de um). Parâmetro recebimentoId do botão Confirmar e enviar mensagem.
+	measure 'Recebimento selecionado' = SELECTEDVALUE ( fato_recebimentos[recebimento_id] )
+		displayFolder: Recebimentos
+		lineageTag: 5b10ed6f-c946-4006-89ac-a32501ef62f9
+
+	/// Confirmado ou A conferir, por recebimento (coluna da caixa de entrada).
+	measure 'Situação gerência' = IF ( HASONEVALUE ( fato_recebimentos[recebimento_id] ), IF ( CALCULATE ( COUNTROWS ( confirmacoes ) ) > 0, "✓ Confirmado", "A conferir" ) )
+		displayFolder: Recebimentos
+		lineageTag: 0efa582a-0e19-4557-98b0-ded3e1c03857
+
 	column Coluna
 		isHidden
 		lineageTag: 3093db3d-ba00-44e4-b595-9d6d1267847d
