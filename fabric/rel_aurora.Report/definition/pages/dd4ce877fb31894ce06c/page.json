@@ -1,0 +1,156 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "dd4ce877fb31894ce06c",
+  "displayName": "Insights",
+  "width": 1440,
+  "height": 900,
+  "displayOption": "FitToPage",
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "insLista",
+      "target": "06aca7b9ce021a414a3d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "218886df3cdeb9721b15",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "27e92ac371e5488f7124",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "5591459962797b45b02b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "620e10335fe5a869ac37",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "67834e9b537f38aeed9c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "6b8f8a68aa62a4d08a57",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "7e2d631f7f8da11c2894",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "8b3dbcc2b85debb93644",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "8c43bfc797bd02869952",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "bcd93a2f0ce506bef90e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "e0799dbf1d6773c6ca9c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insLista",
+      "target": "fca7eb25f4d5e05d2138",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "06aca7b9ce021a414a3d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "11551374e2362edf5c86",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "218886df3cdeb9721b15",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "27e92ac371e5488f7124",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "5591459962797b45b02b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "620e10335fe5a869ac37",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "67834e9b537f38aeed9c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "6b8f8a68aa62a4d08a57",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "7e2d631f7f8da11c2894",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "8b3dbcc2b85debb93644",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "8c43bfc797bd02869952",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "bcd93a2f0ce506bef90e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "e0799dbf1d6773c6ca9c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "fca7eb25f4d5e05d2138",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "insBotaoEnviar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "insEditarMensagem",
+      "target": "insLista",
+      "type": "NoFilter"
+    }
+  ]
+}

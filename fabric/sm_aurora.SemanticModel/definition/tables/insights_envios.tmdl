@@ -1,0 +1,97 @@
+/// Mensagens de insights enviadas aos gestores pelo painel (função fn_enviar_insights).
+table insights_envios
+	lineageTag: 9b6619bf-021f-4892-b316-e2b768103f11
+	sourceLineageTag: [gold].[insights_envios]
+
+	column envio_id
+		dataType: string
+		isHidden
+		lineageTag: c2aeff1a-b5b5-4fed-931e-c0332fef51fa
+		sourceLineageTag: envio_id
+		summarizeBy: none
+		sourceColumn: envio_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		isHidden
+		lineageTag: c7f02bfc-5be3-45ae-87e6-8e6a764a4319
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		isHidden
+		lineageTag: 7173426d-272b-40aa-b47e-b75fe753b1aa
+		sourceLineageTag: competencia
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column enviado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 1d6f374c-9bd3-4995-82cc-f70e7158af32
+		sourceLineageTag: enviado_em
+		summarizeBy: none
+		sourceColumn: enviado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column enviado_por
+		dataType: string
+		lineageTag: b6f017b0-2073-4368-b993-6c032f6f30e5
+		sourceLineageTag: enviado_por
+		summarizeBy: none
+		sourceColumn: enviado_por
+
+		annotation SummarizationSetBy = Automatic
+
+	column qtd_alertas
+		dataType: int64
+		formatString: 0
+		lineageTag: 7955ef4d-8de9-4deb-93b7-7dfae5220af4
+		sourceLineageTag: qtd_alertas
+		summarizeBy: none
+		sourceColumn: qtd_alertas
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensagem
+		dataType: string
+		lineageTag: 8512d9b2-5f3c-4343-8e99-88ac64b010d8
+		sourceLineageTag: mensagem
+		summarizeBy: none
+		sourceColumn: mensagem
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensagem_editada
+		dataType: boolean
+		lineageTag: 520eb104-2103-4133-bc11-732740388c2f
+		sourceLineageTag: mensagem_editada
+		summarizeBy: none
+		sourceColumn: mensagem_editada
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: a6053364-d6ba-4a6b-8993-7620ab4fc299
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition insights_envios = entity
+		mode: directLake
+		source
+			entityName: insights_envios
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'

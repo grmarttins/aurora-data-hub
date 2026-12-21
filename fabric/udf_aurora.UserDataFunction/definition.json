@@ -20,6 +20,11 @@
       "name": "fn_confirmar_recebimento",
       "description": "",
       "isPublicEndpointEnabled": true
+    },
+    {
+      "name": "fn_enviar_insights",
+      "description": "",
+      "isPublicEndpointEnabled": true
     }
   ],
   "libraries": {

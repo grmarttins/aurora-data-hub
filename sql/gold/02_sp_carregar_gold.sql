@@ -207,4 +207,8 @@ BEGIN
     IF (SELECT COUNT(*) FROM lh_aurora.INFORMATION_SCHEMA.TABLES
         WHERE TABLE_SCHEMA = 'bronze' AND TABLE_NAME IN ('log_emails', 'log_mensagens')) = 2
         EXEC gold.sp_carregar_registros;
+
+    ------------------------------------------------------------------ insights da semana (06_sp_gerar_insights.sql)
+    IF OBJECT_ID('gold.sp_gerar_insights') IS NOT NULL AND OBJECT_ID('gold.fato_recebimentos') IS NOT NULL
+        EXEC gold.sp_gerar_insights;
 END;

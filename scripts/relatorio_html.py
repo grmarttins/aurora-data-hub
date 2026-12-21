@@ -25,7 +25,7 @@ HTML_VISUAL = "htmlContent443BE3AD55E043BF878BED274D3A6855"
 SCHEMA_V = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json"
 LARG, ALT = 1440, 900
 CORES = ["#18181B", "#52525B", "#A1A1AA", "#D4D4D8", "#E7E7E4"]
-ORDEM = ["Visão geral", "Vendas", "Logística", "Financeiro", "RH", "Marketing", "Recebimentos"]
+ORDEM = ["Visão geral", "Vendas", "Logística", "Financeiro", "RH", "Marketing", "Recebimentos", "Insights"]
 
 # ===================================================================== ícones (SVG 24x24, traço)
 def _svg(corpo, tam=18):
@@ -53,6 +53,7 @@ ICONES = {
     "calendar": "<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/>",
     "alert": "<path d='M12 3 2 20h20z'/><path d='M12 10v4M12 17h.01'/>",
     "mail": "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/>",
+    "bulb": "<path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'/>",
     "send": "<path d='M21 3 10 14M21 3l-7 18-4-7-7-4z'/>",
     "money": "<rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 12h.01M18 12h.01'/>",
 }
@@ -201,6 +202,10 @@ body{font-size:12px}
 .bb .rh{display:flex;justify-content:space-between;white-space:normal;font-size:10px;color:#8A8A85;margin-bottom:4px}
 .ed{flex:none;height:124px;padding-top:12px;font-size:9px;font-weight:700;letter-spacing:1px;color:#A1A1AA}
 .ed span{font-weight:400;letter-spacing:0;font-size:10px}
+.ins{flex:none;display:flex;flex-direction:column;gap:9px}
+.in{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;animation:up .45s ease both}
+.in .dot.o{background:#FEF3E2;color:#B45309}
+.in b{font-size:11.5px;font-weight:600}.in small{display:block;font-size:10.5px;line-height:1.45;color:#52525B}
 .vz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8A8A85;font-size:12px;text-align:center}
 .vz .ic{width:46px;height:46px}
 """.strip()
@@ -556,12 +561,13 @@ MEDIDAS["Html Marketing Extra"] = w_dist("Conversões por canal", "Leads convert
 # ---------------- barra lateral e cabeçalho (uma medida por página)
 SIDE_ITENS = [("Visão geral", "home", 108), ("Vendas", "vendas", 184), ("Logística", "logistica", 226),
               ("Financeiro", "financeiro", 268), ("RH", "rh", 310), ("Marketing", "marketing", 352),
-              ("Recebimentos", "mail", 428)]
+              ("Recebimentos", "mail", 428), ("Insights", "bulb", 470)]
 SIDE_H = ALT
 SUB = {"Visão geral": "Resumo das cinco áreas da Aurora", "Vendas": "Receita, pedidos, canais e equipe comercial",
        "Logística": "Entregas, prazos e transportadoras", "Financeiro": "Receitas, despesas, orçamento e pendências",
        "RH": "Quadro de pessoal, folha e avaliação", "Marketing": "Investimento, leads e campanhas",
-       "Recebimentos": "Arquivos dos setores por e-mail e confirmação pela gerência"}
+       "Recebimentos": "Arquivos dos setores por e-mail e confirmação pela gerência",
+       "Insights": "Alertas por setor a partir das planilhas enviadas e mensagem ao gestor"}
 DATA_REF = ('VAR __dk = CALCULATE ( MAX ( fato_vendas[data_key] ), REMOVEFILTERS () ) '
             'VAR __dt = DATE ( INT ( __dk / 10000 ), MOD ( INT ( __dk / 100 ), 100 ), MOD ( __dk, 100 ) )')
 
@@ -694,8 +700,79 @@ RETURN
         & "<span style='--c:#FEF3E2'>! pendente</span></div></div>"
 """
 
+# ---------------- Insights (gold.insights: um indicador por setor × competência; envio ao gestor pelo botão)
+INS_CM = "VAR __cm = MAX ( insights[competencia] ) RETURN "
+MEDIDAS["Html Insights KPIs"] = w_kpis([
+    ("Alertas no mês", "alert", INS_CM + 'CALCULATE ( COUNTROWS ( insights ), insights[situacao] = "alerta", insights[competencia] = __cm ) + 0', "int", None,
+     '"indicadores piores que a base na competência mais recente"'),
+    ("Setores com alerta", "users", INS_CM + 'CALCULATE ( DISTINCTCOUNT ( insights[setor] ), insights[situacao] = "alerta", insights[competencia] = __cm ) + 0', "int", None,
+     '"de " & COUNTROWS ( dim_setor ) & " setores"'),
+    ("A enviar", "send", INS_CM + 'COUNTROWS ( FILTER ( CALCULATETABLE ( SUMMARIZE ( insights, insights[setor], insights[competencia] ), insights[competencia] = __cm ), ISBLANK ( [Insights enviado em] ) ) ) + 0',
+     "int", None, '"análises da competência mais recente sem envio"'),
+    ("Enviados aos gestores", "mail", "COUNTROWS ( insights_envios ) + 0", "int", None, '"mensagens de insights enviadas"'),
+    ("Destaques positivos", "check", INS_CM + 'CALCULATE ( COUNTROWS ( insights ), insights[situacao] = "ok", insights[competencia] = __cm ) + 0', "int", None,
+     '"indicadores melhores que a base"'),
+])
+
+MEDIDAS["Html Insights Grade"] = f"""
+{COMP_ATUAL}
+VAR __ano = IF ( HASONEVALUE ( dim_data[ano] ), VALUES ( dim_data[ano] ), YEAR ( __dt ) )
+VAR __meses = ADDCOLUMNS ( GENERATESERIES ( 1, 12, 1 ), "__am", __ano & "-" & FORMAT ( [Value], "00" ) )
+VAR __cab = "<span></span>" & CONCATENATEX ( __meses, "<span class='h'>" & FORMAT ( DATE ( __ano, [Value], 1 ), "mmm", "pt-BR" ) & "</span>", "", [Value], ASC )
+VAR __linhas = CONCATENATEX ( SUMMARIZE ( dim_setor, dim_setor[setor], dim_setor[nome_setor], dim_setor[ordem] ),
+    VAR __o = dim_setor[ordem]
+    RETURN "<span class='r'>" & dim_setor[nome_setor] & "</span>" & CONCATENATEX ( __meses,
+        VAR __am = [__am]
+        VAR __n = CALCULATE ( COUNTROWS ( insights ), REMOVEFILTERS ( dim_data ), insights[competencia] = __am )
+        VAR __al = CALCULATE ( COUNTROWS ( insights ), REMOVEFILTERS ( dim_data ), insights[competencia] = __am, insights[situacao] = "alerta" ) + 0
+        VAR __cl = IF ( ISBLANK ( __n ), "f", IF ( __al = 0, "g", "o" ) )
+        RETURN "<i class='" & __cl & "' style='animation-delay:" & ( __o * 40 + [Value] * 15 ) & "ms' title='" & __am & "'>"
+            & SWITCH ( __cl, "g", "✓", "o", __al, "" ) & "</i>",
+        "", [Value], ASC ),
+    "", dim_setor[ordem], ASC )
+RETURN
+    "<div class='root'>" & {cab("Alertas por competência", "Indicadores fora do esperado em cada planilha", "\"<span class='ch n' style='margin-left:auto;margin-right:8px'>\" & __ano & \"</span>\"")}
+        & "<div class='gd'>" & __cab & __linhas & "</div>"
+        & "<div class='lgx'><span style='--c:#18181B'>✓ sem alertas</span><span style='--c:#FEF3E2'>nº de alertas</span>"
+        & "<span style='--c:#F6F6F4'>sem análise (primeiro mês ou sem dados)</span></div></div>"
+"""
+
+MEDIDAS["Html Insights Detalhe"] = f"""
+VAR __um = HASONEVALUE ( insights[setor] ) && HASONEVALUE ( insights[competencia] )
+VAR __s = SELECTEDVALUE ( insights[setor] )
+VAR __c = SELECTEDVALUE ( insights[competencia] )
+VAR __nome = COALESCE ( LOOKUPVALUE ( dim_setor[nome_setor], dim_setor[setor], __s ), __s )
+VAR __mes = IF ( LEN ( __c ) = 7, FORMAT ( DATE ( VALUE ( LEFT ( __c, 4 ) ), VALUE ( RIGHT ( __c, 2 ) ), 1 ), "mmmm/yyyy", "pt-BR" ) )
+VAR __rec = CALCULATE ( MAX ( fato_recebimentos[recebido_em] ), REMOVEFILTERS (), fato_recebimentos[setor] = __s, fato_recebimentos[competencia] = __c )
+VAR __arq = CALCULATE ( MAX ( fato_recebimentos[anexos_validos] ), REMOVEFILTERS (), fato_recebimentos[setor] = __s, fato_recebimentos[competencia] = __c )
+VAR __assunto = CALCULATE ( MAX ( fato_recebimentos[assunto] ), REMOVEFILTERS (), fato_recebimentos[setor] = __s, fato_recebimentos[competencia] = __c )
+VAR __al = [Alertas]
+VAR __env = [Insights enviado em]
+VAR __enviada = CALCULATE ( MAX ( insights_envios[mensagem] ), TREATAS ( VALUES ( insights[setor] ), insights_envios[setor] ), TREATAS ( VALUES ( insights[competencia] ), insights_envios[competencia] ) )
+VAR __lista = CONCATENATEX ( insights,
+    "<div class='in' style='animation-delay:" & ( 120 + insights[ordem] * 80 ) & "ms'><div class='dot" & IF ( insights[situacao] = "alerta", " o'>!", "'>{OK_SVG}" ) & "</div>"
+    & "<div><b>" & insights[indicador] & "</b><small>" & {txt('MID ( insights[texto], FIND ( " ", insights[texto] ) + 1, 500 )')} & "</small></div></div>",
+    "", insights[ordem], ASC )
+VAR __texto = IF ( ISBLANK ( __env ), [Rascunho insights], __enviada )
+RETURN
+    "<div class='root'>" & {cab("Análise do setor", "Indicadores da planilha comparados com a base")}
+    & IF ( NOT __um,
+        "<div class='vz'><div class='ic'>{icone("bulb")}</div><div><b>Selecione uma análise na lista</b><br>para ver os indicadores e a mensagem ao gestor.</div></div>",
+        "<div class='dt1'><div class='ic'>" & {ICONE_SETOR} & "</div><div><b>" & __nome & " · " & __mes & "</b><small>"
+        & IF ( ISBLANK ( __rec ), "Dados carregados no painel", {txt("__arq")} & " · recebida em " & FORMAT ( __rec, "dd/mm/yyyy hh:nn" ) ) & "</small></div>"
+        & IF ( NOT ISBLANK ( __env ), "<span class='ch g'>Enviado</span>", IF ( __al > 0, "<span class='ch o'>" & __al & " alerta(s)</span>", "<span class='ch n'>Sem alertas</span>" ) ) & "</div>"
+        & "<div class='sec'>INDICADORES</div><div class='ins'>" & __lista & "</div>"
+        & "<div class='sec'>MENSAGEM PARA O GESTOR</div>"
+        & "<div class='bb'><div class='rh'><span>Para: <b>Equipe de " & __nome & "</b>" & IF ( NOT ISBLANK ( __assunto ), " · RE: " & {txt("__assunto")} ) & "</span><span>"
+        & IF ( ISBLANK ( __env ), "Rascunho automático", "Enviada em " & FORMAT ( __env, "dd/mm hh:nn" ) ) & "</span></div>" & {txt("__texto")} & "</div>"
+        & IF ( ISBLANK ( __env ),
+            "<div class='ed'>EDITAR MENSAGEM <span>· opcional: em branco, o rascunho acima é enviado</span></div>",
+            "<div class='ed' style='height:56px'>MENSAGEM JÁ ENVIADA <span>· um novo clique no botão não envia de novo</span></div>" ) )
+    & "</div>"
+"""
+
 SLUG = {"Visão geral": "Geral", "Vendas": "Vendas", "Logística": "Logistica", "Financeiro": "Financeiro", "RH": "RH", "Marketing": "Marketing",
-        "Recebimentos": "Recebimentos"}
+        "Recebimentos": "Recebimentos", "Insights": "Insights"}
 for p in ORDEM:
     MEDIDAS[f"Html Menu {SLUG[p]}"] = w_sidebar(p)
     MEDIDAS[f"Html Cabecalho {SLUG[p]}"] = w_header(p)
@@ -720,13 +797,35 @@ LAYOUT_PAGINA = {
         "Detalhe": (840, 188, 588, 700, False),
     },
 }
-# Visuais nativos da página Recebimentos (nome fixo para as interações e para preservar o que for configurado no navegador)
-CAIXA = ("recCaixaEntrada", (X, 188, 584, 464))
-EDITAR = ("recEditarMensagem", (856, 780, 556, 44))
-BOTAO = ("recBotaoConfirmar", (856, 832, 556, 42))
+LAYOUT_PAGINA["Insights"] = {"KPIs": (X, 76, W, 100, True), "Grade": (X, 664, 584, 224, False), "Detalhe": (840, 188, 588, 700, False)}
 # Ação do botão: função de dados fn_confirmar_recebimento do item udf_aurora (IDs: URL do item no Fabric, ou a lista de itens da API)
 WORKSPACE_ID = "611163e5-064a-4888-ac97-d4b77230c0e2"
 UDF_ID = "6c9c8967-1802-47ec-9fbc-936f2a7d5be4"
+
+# Páginas de ação: lista nativa (clicar numa linha seleciona), campo de edição e botão que chama uma função de dados.
+# Nomes fixos dos visuais: usados nas interações e no parâmetro "slicer" do botão.
+LISTA_POS, EDITAR_POS, BOTAO_POS = (X, 188, 584, 464), (856, 780, 556, 44), (856, 832, 556, 42)
+ACOES = {
+    "Recebimentos": {
+        "lista": "recCaixaEntrada", "editar": "recEditarMensagem", "botao": "recBotaoConfirmar",
+        "titulo": ("Caixa de entrada", "Clique num e-mail para ver o detalhe e confirmar"),
+        "campos": [("c", "dim_setor", "nome_setor", "Setor", 110), ("c", "fato_recebimentos", "competencia", "Competência", 88),
+                   ("c", "fato_recebimentos", "recebido_em", "Recebido em", 116), ("c", "fato_recebimentos", "anexos_validos", "Arquivo", 150),
+                   ("m", "_Medidas", "Situação gerência", "Situação", 90)],
+        "ordem": ("fato_recebimentos", "recebido_em"),
+        "texto": "Confirmar e enviar mensagem", "funcao": "fn_confirmar_recebimento",
+        "parametros": [("recebimentoId", "Recebimento selecionado")],
+        "detalhe": "Html Recebimentos Detalhe"},
+    "Insights": {
+        "lista": "insLista", "editar": "insEditarMensagem", "botao": "insBotaoEnviar",
+        "titulo": ("Análises por setor", "Clique numa linha para ver os indicadores e enviar ao gestor"),
+        "campos": [("c", "dim_setor", "nome_setor", "Setor", 130), ("c", "insights", "competencia", "Competência", 110),
+                   ("m", "_Medidas", "Alertas", "Alertas", 90), ("m", "_Medidas", "Situação envio insights", "Situação", 120)],
+        "ordem": ("insights", "competencia"),
+        "texto": "Enviar ao gestor", "funcao": "fn_enviar_insights",
+        "parametros": [("setor", "Insights setor selecionado"), ("competencia", "Insights competência selecionada")],
+        "detalhe": "Html Insights Detalhe"},
+}
 
 # ===================================================================== tema
 TEMA = {
@@ -832,20 +931,16 @@ def titulo_nativo(titulo, sub):
             "divider": [{"properties": {"show": lit("false")}}]}
 
 
-def visual_caixa(nome, x, y, w, h, z):
-    """Caixa de entrada: tabela nativa. Clicar numa linha filtra o detalhe e o botão (parâmetro recebimentoId)."""
-    campos = [(col("dim_setor", "nome_setor"), "dim_setor.nome_setor", "nome_setor", "Setor", 110),
-              (col("fato_recebimentos", "competencia"), "fato_recebimentos.competencia", "competencia", "Competência", 88),
-              (col("fato_recebimentos", "recebido_em"), "fato_recebimentos.recebido_em", "recebido_em", "Recebido em", 116),
-              (col("fato_recebimentos", "anexos_validos"), "fato_recebimentos.anexos_validos", "anexos_validos", "Arquivo", 150),
-              (med("_Medidas", "Situação gerência"), "_Medidas.Situação gerência", "Situação gerência", "Situação", 90)]
+def visual_lista(cfg, x, y, w, h, z):
+    """Lista nativa (tabela). Clicar numa linha filtra o detalhe e o botão."""
+    campos = [((col if t == "c" else med)(ent, prop), f"{ent}.{prop}", prop, rot, lg) for t, ent, prop, rot, lg in cfg["campos"]]
     proj = [{"field": f, "queryRef": q, "nativeQueryRef": n, "displayName": d} for f, q, n, d, _ in campos]
     larguras = [{"properties": {"value": lit(f"{lg}D")}, "selector": {"metadata": q}} for _, q, _, _, lg in campos]
-    return {"$schema": SCHEMA_V, "name": nome,
+    return {"$schema": SCHEMA_V, "name": cfg["lista"],
             "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
             "visual": {"visualType": "tableEx",
                        "query": {"queryState": {"Values": {"projections": proj}},
-                                 "sortDefinition": {"sort": [{"field": col("fato_recebimentos", "recebido_em"), "direction": "Descending"}],
+                                 "sortDefinition": {"sort": [{"field": col(*cfg["ordem"]), "direction": "Descending"}],
                                                     "isDefaultSort": True}},
                        "objects": {
                            "grid": [{"properties": {"gridVertical": lit("false"), "gridHorizontal": lit("true"),
@@ -858,14 +953,14 @@ def visual_caixa(nome, x, y, w, h, z):
                                                       "fontSize": lit("9D"), "fontFamily": s("Segoe UI")}}],
                            "total": [{"properties": {"totals": lit("false")}}],
                            "columnWidth": larguras},
-                       "visualContainerObjects": {**titulo_nativo("Caixa de entrada", "Clique num e-mail para ver o detalhe e confirmar"),
+                       "visualContainerObjects": {**titulo_nativo(*cfg["titulo"]),
                                                   "padding": [{"properties": {"top": lit("12D"), "bottom": lit("8D"), "left": lit("14D"), "right": lit("14D")}}]},
                        "drillFilterOtherVisuals": True}}
 
 
-def visual_editar(nome, x, y, w, h, z):
+def visual_editar(cfg, x, y, w, h, z):
     """Segmentação de entrada (input slicer): texto opcional para o parâmetro mensagem do botão."""
-    return {"$schema": SCHEMA_V, "name": nome,
+    return {"$schema": SCHEMA_V, "name": cfg["editar"],
             "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
             "visual": {"visualType": "textSlicer",
                        "objects": {"inputText": [{"properties": {"backShow": lit("true"), "backColor": cor("#FAFAF9"), "backTransparency": lit("0D"),
@@ -874,27 +969,25 @@ def visual_editar(nome, x, y, w, h, z):
                        "drillFilterOtherVisuals": True}}
 
 
-def acao_confirmar():
+def acao_funcao(cfg):
     """visualLink do tipo DataFunction (formato salvo pelo editor do Power BI no navegador).
-    recebimentoId <- medida [Recebimento selecionado]; mensagem <- segmentação de entrada recEditarMensagem (limpa após o envio)."""
+    Parâmetros obrigatórios <- medidas; mensagem <- segmentação de entrada (limpa após o envio)."""
+    params = [{"name": nome, "dataType": "string", "isOptional": False, "defaultValue": None,
+               "type": "ValueParameter", "value": {"expr": med("_Medidas", medida)}} for nome, medida in cfg["parametros"]]
+    params.append({"name": "mensagem", "dataType": "string", "isOptional": True, "defaultValue": "",
+                   "type": "SlicerParameter", "slicer": cfg["editar"], "autoClear": True})
     return {"properties": {
         "show": lit("true"), "type": s("DataFunction"),
         "dataFunction": {
             "kind": "ItemLocation",
             "byReference": {"itemId": s(UDF_ID), "workspaceId": s(WORKSPACE_ID)},
-            "metadata": {"dataFunction": {
-                "name": "fn_confirmar_recebimento", "autoRefresh": True,
-                "parameters": [
-                    {"name": "recebimentoId", "dataType": "string", "isOptional": False, "defaultValue": None,
-                     "type": "ValueParameter", "value": {"expr": med("_Medidas", "Recebimento selecionado")}},
-                    {"name": "mensagem", "dataType": "string", "isOptional": True, "defaultValue": "",
-                     "type": "SlicerParameter", "slicer": EDITAR[0], "autoClear": True}]}}}}}
+            "metadata": {"dataFunction": {"name": cfg["funcao"], "autoRefresh": True, "parameters": params}}}}}
 
 
-def visual_botao_confirmar(nome, x, y, w, h, z):
-    """Botão escuro que chama a função de dados (udf_aurora / fn_confirmar_recebimento)."""
+def visual_botao(cfg, x, y, w, h, z):
+    """Botão escuro que chama a função de dados do udf_aurora."""
     estados = {"default": "#18181B", "hover": "#27272A", "press": "#3F3F46", "disabled": "#D4D4D8"}
-    return {"$schema": SCHEMA_V, "name": nome,
+    return {"$schema": SCHEMA_V, "name": cfg["botao"],
             "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
             "visual": {"visualType": "actionButton",
                        "objects": {"icon": [{"properties": {"show": lit("false")}}],
@@ -903,9 +996,9 @@ def visual_botao_confirmar(nome, x, y, w, h, z):
                                    "outline": [{"properties": {"show": lit("false")}}],
                                    "shape": [{"properties": {"roundEdge": lit("10D")}}],
                                    "text": [{"properties": {"show": lit("true")}},
-                                            {"properties": {"text": s("Confirmar e enviar mensagem"), "fontColor": cor("#FFFFFF"), "fontSize": lit("11D"),
+                                            {"properties": {"text": s(cfg["texto"]), "fontColor": cor("#FFFFFF"), "fontSize": lit("11D"),
                                                             "fontFamily": s("Segoe UI Semibold"), "bold": lit("true")}, "selector": {"id": "default"}}]},
-                       "visualContainerObjects": {**sem_moldura(), "visualLink": [acao_confirmar()]},
+                       "visualContainerObjects": {**sem_moldura(), "visualLink": [acao_funcao(cfg)]},
                        "drillFilterOtherVisuals": True}}
 
 
@@ -980,17 +1073,18 @@ def gerar_relatorio():
             vid, v = botao_nav(paginas[dest][0], 16, top, 200, 36, 1000 + i)
             gravar(os.path.join(pasta, "visuals", vid, "visual.json"), v)
         p.pop("visualInteractions", None)
-        if nome == "Recebimentos":
-            nativos = [(CAIXA, visual_caixa, 500), (EDITAR, visual_editar, 950), (BOTAO, visual_botao_confirmar, 960)]
-            for (vnome, (x, y, w, h)), fabrica, z in nativos:
-                v = fabrica(vnome, x, y, w, h, z)
-                gravar(os.path.join(pasta, "visuals", vnome, "visual.json"), v)
-            # a caixa de entrada filtra só o detalhe, o campo de edição e o botão
-            alvos = [n for n in os.listdir(os.path.join(pasta, "visuals")) if n not in (CAIXA[0], EDITAR[0], BOTAO[0])]
-            detalhe = [n for n in alvos if "Html Recebimentos Detalhe" in json.dumps(ler(os.path.join(pasta, "visuals", n, "visual.json")))]
-            p["visualInteractions"] = [{"source": CAIXA[0], "target": n, "type": "NoFilter"} for n in alvos if n not in detalhe]
-            p["visualInteractions"] += [{"source": EDITAR[0], "target": n, "type": "NoFilter"}
-                                        for n in os.listdir(os.path.join(pasta, "visuals")) if n != EDITAR[0]]
+        cfg = ACOES.get(nome)
+        if cfg:
+            for fabrica, pos, z, chave in [(visual_lista, LISTA_POS, 500, "lista"), (visual_editar, EDITAR_POS, 950, "editar"),
+                                           (visual_botao, BOTAO_POS, 960, "botao")]:
+                gravar(os.path.join(pasta, "visuals", cfg[chave], "visual.json"), fabrica(cfg, *pos, z))
+            # a lista filtra só o detalhe, o campo de edição e o botão; o campo de edição não filtra nada
+            todos = os.listdir(os.path.join(pasta, "visuals"))
+            nativos = (cfg["lista"], cfg["editar"], cfg["botao"])
+            detalhe = [n for n in todos if cfg["detalhe"] in json.dumps(ler(os.path.join(pasta, "visuals", n, "visual.json")))]
+            p["visualInteractions"] = [{"source": cfg["lista"], "target": n, "type": "NoFilter"}
+                                       for n in todos if n not in nativos and n not in detalhe]
+            p["visualInteractions"] += [{"source": cfg["editar"], "target": n, "type": "NoFilter"} for n in todos if n != cfg["editar"]]
         gravar(pj, p)
 
     pages_json = DEF / "pages" / "pages.json"

@@ -321,6 +321,59 @@ table _Medidas
 		displayFolder: Recebimentos
 		lineageTag: 0efa582a-0e19-4557-98b0-ded3e1c03857
 
+	/// Indicadores piores que a base de comparação (média dos meses/semanas anteriores ou orçado).
+	measure Alertas =
+			IF ( NOT ISEMPTY ( insights ), CALCULATE ( COUNTROWS ( insights ), insights[situacao] = "alerta" ) + 0 )
+		formatString: #,0
+		displayFolder: Insights
+		lineageTag: 48e7b3ad-f546-4fdc-b146-b57dca2a8812
+
+	/// Setor da análise selecionada na página Insights (parâmetro setor do botão Enviar ao gestor).
+	measure 'Insights setor selecionado' =
+			IF ( HASONEVALUE ( insights[competencia] ), SELECTEDVALUE ( insights[setor] ) )
+		displayFolder: Insights
+		lineageTag: add0f727-2d8a-4d63-a5c9-676ce7a03c6f
+
+	/// Competência (AAAA-MM) da análise selecionada (parâmetro competencia do botão Enviar ao gestor).
+	measure 'Insights competência selecionada' =
+			IF ( HASONEVALUE ( insights[setor] ), SELECTEDVALUE ( insights[competencia] ) )
+		displayFolder: Insights
+		lineageTag: e2d3f9df-dcb1-49e9-bfc9-15b7e7ae0d55
+
+	/// Quando a análise do setor/competência foi enviada ao gestor (vazio se ainda não foi).
+	measure 'Insights enviado em' =
+			CALCULATE ( MIN ( insights_envios[enviado_em] ), TREATAS ( VALUES ( insights[setor] ), insights_envios[setor] ), TREATAS ( VALUES ( insights[competencia] ), insights_envios[competencia] ) )
+		formatString: dd/mm/yyyy hh:nn
+		displayFolder: Insights
+		lineageTag: 75d16a6a-7b12-4098-ae87-34704503f5f8
+
+	/// ✓ Enviado ou A enviar, por setor e competência (coluna da lista de análises).
+	measure 'Situação envio insights' =
+			IF ( HASONEVALUE ( insights[setor] ) && HASONEVALUE ( insights[competencia] ), IF ( ISBLANK ( [Insights enviado em] ), "A enviar", "✓ Enviado" ) )
+		displayFolder: Insights
+		lineageTag: eb112b76-b916-44ce-993e-79e630b8c70b
+
+	/// Mensagem padrão ao gestor do setor/competência selecionado. Igual ao rascunho da função fn_enviar_insights (udf_aurora).
+	measure 'Rascunho insights' =
+			VAR __s = SELECTEDVALUE ( insights[setor] )
+			VAR __c = SELECTEDVALUE ( insights[competencia] )
+			VAR __nome = COALESCE ( LOOKUPVALUE ( dim_setor[nome_setor], dim_setor[setor], __s ), __s )
+			VAR __nl = UNICHAR ( 10 )
+			VAR __al = CONCATENATEX ( FILTER ( insights, insights[situacao] = "alerta" ), insights[texto], __nl, insights[ordem], ASC )
+			VAR __ok = CONCATENATEX ( FILTER ( insights, insights[situacao] <> "alerta" ), insights[texto], __nl, insights[ordem], ASC )
+			VAR __mes = FORMAT ( DATE ( VALUE ( LEFT ( __c, 4 ) ), VALUE ( RIGHT ( __c, 2 ) ), 1 ), "mmmm/yyyy", "pt-BR" )
+			RETURN
+			    IF (
+			        HASONEVALUE ( insights[setor] ) && HASONEVALUE ( insights[competencia] ),
+			        "Olá, equipe de " & __nome & "!" & __nl & __nl & "Analisamos os dados de " & __mes & " que vocês enviaram."
+			            & IF ( __al <> "", __nl & __nl & "Pontos de atenção:" & __nl & __al )
+			            & IF ( __ok <> "", __nl & __nl & "Destaques:" & __nl & __ok )
+			            & __nl & __nl & IF ( __al <> "", "Podemos conversar sobre um plano de ação para esses pontos?", "Parabéns pelos resultados!" )
+			            & __nl & "Gerência · Aurora Data Hub"
+			    )
+		displayFolder: Insights
+		lineageTag: b9687a57-48a3-4e8c-9cf8-efc28ff54aff
+
 	column Coluna
 		isHidden
 		lineageTag: 3093db3d-ba00-44e4-b595-9d6d1267847d

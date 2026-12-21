@@ -354,11 +354,22 @@ Modelo estrela (dimensões `dim_*` e fatos `fato_*`) em T-SQL. A procedure `gold
 4. **Nova consulta SQL** → colar **todo** o `sql/gold/02_sp_carregar_gold.sql` → **Executar**.
    - ✅ Aparecem em **Explorer → Esquemas → gold → Procedimentos armazenados**: `sp_carregar_gold` e `sp_carregar_registros` (se não, **Atualizar**).
 5. **Nova consulta SQL** → colar `sql/gold/05_confirmacoes.sql` → **Executar**. Cria `gold.confirmacoes`, onde o painel grava as confirmações da gerência (10.2). É a única tabela da Gold que as procedures **não** recriam, para não perder o histórico.
-6. **Nova consulta SQL** → `EXEC gold.sp_carregar_gold;` → **Executar**.
-7. ✅ **Nova consulta SQL** → colar `sql/gold/03_conferencia.sql` → **Executar**:
+6. **Nova consulta SQL** → colar **todo** o `sql/gold/06_sp_gerar_insights.sql` → **Executar**. Cria `gold.insights_envios` (mensagens de insights enviadas aos gestores; também não é recriada) e a procedure `gold.sp_gerar_insights`, que a `sp_carregar_gold` chama no final para recriar `gold.insights`.
+7. **Nova consulta SQL** → `EXEC gold.sp_carregar_gold;` → **Executar**.
+8. ✅ **Nova consulta SQL** → colar `sql/gold/03_conferencia.sql` → **Executar**:
    - todas as `fato_*` e `dim_*` com linhas;
    - colunas `vendas_sem_...` iguais a **0**.
-8. ✅ `SELECT * FROM gold.fato_recebimentos;` → uma linha por e-mail processado, com `competencia` (`AAAA-MM`, tirada do nome do anexo), `message_id` (preenchido nos e-mails recebidos depois da 4.5) e `segundos_ate_confirmacao`. `gold.fato_mensagens` tem as respostas automáticas e `gold.dim_setor` os 5 setores.
+9. ✅ `SELECT * FROM gold.fato_recebimentos;` → uma linha por e-mail processado, com `competencia` (`AAAA-MM`, tirada do nome do anexo), `message_id` (preenchido nos e-mails recebidos depois da 4.5) e `segundos_ate_confirmacao`. `gold.fato_mensagens` tem as respostas automáticas e `gold.dim_setor` os 5 setores.
+
+10. ✅ `SELECT setor, competencia, situacao, texto FROM gold.insights ORDER BY competencia DESC, setor, ordem;` → 2 indicadores por setor e competência, cada um com `situacao` **alerta** (pior que a base) ou **ok**. Base: média dos 3 meses anteriores (no faturamento semanal, das 4 semanas anteriores); no Financeiro, o orçado. O primeiro mês sem base fica de fora.
+
+| Setor | Indicadores | Exemplo (abril/2026) |
+|---|---|---|
+| Vendas | faturamento da última semana completa · faturamento do mês | ✅ Faturamento da semana 20/04–26/04: R$ 106 mil, 28,2% acima da média das 4 semanas anteriores (R$ 82,4 mil). |
+| Logística | % de entregas no prazo · frete por kg | ⚠️ Entregas no prazo em abril/2026: 73,0% (média 75,4%). Precisamos de +2,4 p.p.; quem mais atrasou: Rodonaves Sul (27% dos atrasos). |
+| Financeiro | despesa realizada vs orçada · valores em atraso | ⚠️ Despesas de abril/2026: R$ 2.359 mil, 2,8% acima do orçado (R$ 63,4 mil a mais). Maior desvio: Pessoal (R$ 31,3 mil acima). |
+| RH | turnover · horas extras | ⚠️ Turnover de 3,2% em abril/2026 (média 1,0%). Mais desligamentos: Vendas (2). |
+| Marketing | custo por lead · conversão de leads | ⚠️ Conversão de leads em 22,8% em abril/2026 (média 24,6%). Precisamos de +1,9 p.p.; canal com menor conversão: Meta Ads (22,3%). |
 
 > 💡 As tabelas de registros só são montadas quando `lh_aurora.bronze.log_emails` e `log_mensagens` existem (depois do primeiro e-mail com o Logic App da 4.5 + Bronze). Antes disso a `sp_carregar_gold` simplesmente pula essa parte.
 
@@ -419,10 +430,12 @@ O modelo lê as tabelas `gold.*` do `wh_aurora` em Direct Lake (sem copiar dados
 | 17 | fato_recebimentos | setor | dim_setor[setor] | ✅ |
 | 18 | fato_mensagens | setor | dim_setor[setor] | ✅ |
 | 19 | confirmacoes | recebimento_id | fato_recebimentos[recebimento_id] | ✅ |
+| 20 | insights | competencia_key | dim_data[data_key] | ✅ |
+| 21 | insights | setor | dim_setor[setor] | ✅ |
 
 Só uma ligação entre `fato_entregas` e `dim_data` pode ficar ativa; as datas prevista e de entrega são usadas nas medidas com `USERELATIONSHIP`. A 16 liga o e-mail ao **mês de competência** (1º dia do mês), não à data de recebimento: assim o filtro de ano do relatório mostra quem mandou os dados daquele período. `fato_mensagens` não liga em `dim_data` (o histórico de mensagens aparece sempre completo). A 19 liga cada confirmação da gerência ao e-mail confirmado; o filtro de setor e de ano chega nela passando pela `fato_recebimentos`.
 
-✅ **Página Inicial → Gerenciar relacionamentos** lista os 19; as linhas 7 e 8 aparecem tracejadas no diagrama.
+✅ **Página Inicial → Gerenciar relacionamentos** lista os 21; as linhas 7 e 8 aparecem tracejadas no diagrama.
 
 > ⚠️ No tenant da faculdade os relacionamentos feitos no editor web **não foram salvos** (o TMDL baixado veio sem `relationships.tmdl`). Conferir em **Página Inicial → Gerenciar relacionamentos**; se estiver vazio, aplicá-los pelo TMDL (9.3).
 
@@ -444,6 +457,7 @@ Sem Git integration (GitHub desativado no tenant), o modelo é editado como arqu
    - descrições das tabelas, colunas `*_key` ocultas, `dim_data` como tabela de data (`dataCategory: Time`, `data` como chave), `nome_mes` ordenado por `mes` e `dia_semana` por `dia_semana_num`;
    - tabela `_Medidas` com as 38 medidas em pastas por setor (e `ref table _Medidas` no `model.tmdl`);
    - tabelas `dim_setor`, `fato_recebimentos` e `fato_mensagens` (partição `directLake`, `schemaName: gold`) com `ref table` no `model.tmdl` e os relacionamentos 16 a 18;
+   - tabelas `insights` (relacionamentos 20 e 21) e `insights_envios` (sem relacionamento: as medidas ligam por setor e competência com `TREATAS`), e na `_Medidas` a pasta **Insights**: `Alertas`, `Insights setor selecionado`, `Insights competência selecionada`, `Insights enviado em`, `Situação envio insights` e `Rascunho insights` (o mesmo texto da função `fn_enviar_insights`);
    - tabela `confirmacoes` (mesmo formato) com o relacionamento 19, e na `_Medidas` a pasta **Recebimentos**: `Recebimentos confirmados`, `Recebimentos pendentes`, `Horas até confirmar`, `Status confirmação` e `Rascunho mensagem` (o mesmo texto padrão que a função da 10.2 envia).
 5. 💻 `python scripts/fabric_modelo.py enviar`.
    - Ao **adicionar tabelas** novas, disparar depois uma atualização do modelo: 🧵 **Workspace → `sm_aurora` → ⋯ → Atualizar agora** (ou 💻 `POST https://api.powerbi.com/v1.0/myorg/datasets/<MODELO_ID>/refreshes` com o token do `az`). Sem isso as tabelas novas ainda não existem para as consultas.
@@ -502,7 +516,7 @@ No script, `WORKSPACE_ID` e `UDF_ID` (no `scripts/relatorio_html.py`) apontam pa
 
 > ⚠️ Segundo a documentação, quem usa o botão precisa da permissão **Execute Functions** no `udf_aurora`; sem ela, aparece "Algo deu errado". Membros e administradores do workspace já têm (aqui só o dono do workspace usou o botão).
 
-### 10.2 Função `udf_aurora` (confirmar recebimento pelo painel)
+### 10.2 Função `udf_aurora` (ações do painel)
 
 Item **User Data Functions** (Python) com a função `fn_confirmar_recebimento`, chamada pelo botão da página Recebimentos. Código em `fabric/udf_aurora.UserDataFunction/function_app.py`.
 
@@ -514,7 +528,11 @@ Item **User Data Functions** (Python) com a função `fn_confirmar_recebimento`,
 | 4 | grava o pedido em `lh_aurora` **Files → entrada-email → _saida** → o `la-aurora-envio` (4.5) envia ao setor em até 1 minuto |
 | 5 | grava a confirmação em `gold.confirmacoes` (quem clicou, quando, texto, se foi editado) |
 
-Parâmetros: `recebimentoId` (texto, obrigatório) e `mensagem` (texto, opcional). As conexões com o warehouse e o lakehouse ficam no `definition.json` (`connectedDataSources`), com os aliases `whaurora` e `lhaurora`. Não precisa criar conexão no portal.
+Parâmetros: `recebimentoId` (texto, obrigatório) e `mensagem` (texto, opcional).
+
+A segunda função, `fn_enviar_insights(setor, competencia, mensagem)`, é a do botão **Enviar ao gestor** (10.3): lê os indicadores em `gold.insights`, usa a mensagem editada ou o rascunho (pontos de atenção, destaques e fechamento), grava o pedido em `_saida` com `tipo: insight` (resposta na conversa do e-mail da planilha daquela competência) e o envio em `gold.insights_envios`. Se a análise já foi enviada, só avisa.
+
+ As conexões com o warehouse e o lakehouse ficam no `definition.json` (`connectedDataSources`), com os aliases `whaurora` e `lhaurora`. Não precisa criar conexão no portal.
 
 | Valor no `definition.json` | Onde encontrar |
 |---|---|
@@ -531,6 +549,23 @@ Parâmetros: `recebimentoId` (texto, obrigatório) e `mensagem` (texto, opcional
    - Executar de novo com o mesmo ID → `já foi confirmado em ...`, sem novo envio.
 
 > ⚠️ As regras das User Data Functions: alias de conexão só com letras e números, parâmetros sem `_` (por isso `recebimentoId`), parâmetro opcional com padrão `""` (não `None`), e intervalo de cerca de 1–2 minutos entre duas publicações.
+
+### 10.3 Página "Insights" (mensagem ao gestor de cada setor)
+
+Página na seção **OPERAÇÃO**, abaixo de Recebimentos, gerada pelo mesmo `scripts/relatorio_html.py` e com o mesmo layout:
+
+| Bloco | Tipo | O que mostra |
+|---|---|---|
+| KPIs | HTML | alertas e destaques da competência mais recente, setores com alerta, análises a enviar, mensagens enviadas |
+| Análises por setor | tabela nativa (`insLista`) | setor, competência, nº de alertas e situação (**A enviar** / **✓ Enviado**) |
+| Alertas por competência | HTML | grade setor × mês: ✓ sem alertas, nº de alertas, vazio sem análise |
+| Análise do setor | HTML | os indicadores (⚠️/✓) e a mensagem para o gestor: o rascunho ou o texto já enviado |
+| Editar mensagem · Enviar ao gestor | segmentação de entrada (`insEditarMensagem`) e botão (`insBotaoEnviar`) | o botão chama `fn_enviar_insights` com `setor` = medida **Insights setor selecionado**, `competencia` = **Insights competência selecionada** e `mensagem` = o campo de edição |
+
+A gerência decide: só sai mensagem ao gestor quando ela clica no botão.
+
+1. 💻 `python scripts/fabric_modelo.py baixar-relatorio` → `python scripts/relatorio_html.py` → `python scripts/fabric_modelo.py enviar` (com a atualização do modelo da 9.3) → `python scripts/fabric_modelo.py enviar-relatorio`.
+2. ✅ 🧵 **`rel_aurora` → barra lateral → Insights**: lista de análises; ao clicar numa, o detalhe mostra os indicadores e o rascunho.
 
 ## 🧵 11. Fabric App
 
@@ -566,6 +601,9 @@ Conectar o workspace ao GitHub depois que os itens existirem.
 | Publicar a User Data Function: `InvalidAlphaNumericString` | Alias de conexão com `_` (ex.: `wh_aurora`) | Alias só com letras e números (`whaurora`) |
 | Publicar a User Data Function: `input parameter ... cannot contain an underscore` / `This default value is not allowed` | Parâmetro com `_` ou com padrão `None` | Nomes em camelCase (`recebimentoId`) e padrão `""` |
 | Publicar a User Data Function: `FabricUdfLibraryNotFoundInImportList` | `libraries.public` vazio no `definition.json` | Incluir `{"name": "fabric-user-data-functions", "type": "PYPI", "version": "1.0"}` |
+| Todas as funções do `udf_aurora` passam a responder `NotFound` ("invocation failed") depois de uma publicação aceita | Erro de sintaxe no `function_app.py` (a publicação não valida o Python) | `python -m py_compile function_app.py` antes de publicar; corrigir e publicar de novo |
+| Texto de medida DAX embaralhado (letras somem) ao usar `SUBSTITUTE` com emoji (`"⚠️ "`) | Emoji com seletor de variação na busca do `SUBSTITUTE` | Cortar pela posição: `MID ( texto, FIND ( " ", texto ) + 1, 500 )` |
+| Percentuais "redondos" (3,0% em vez de 3,2%) na `gold.insights` | `UNION ALL` de `decimal` com escalas diferentes trunca as casas | Converter o 1º ramo do `UNION` para `float` |
 | Publicar a User Data Function: `DeployCooldownBlock` | Duas publicações seguidas | Esperar os segundos indicados na mensagem |
 | `Invalid column name 'message_id'` ao alterar ou executar a `sp_carregar_registros` logo depois da coluna nova chegar na Bronze | Metadados da coluna ainda não sincronizados / `SELECT` da coluna nova no mesmo lote do `EXEC` | `DROP PROCEDURE gold.sp_carregar_registros;` e criar de novo; consultar a tabela num lote separado do `EXEC` |
 | Consulta ao modelo: "Failed to resolve name 'fato_recebimentos'" e medidas novas com "cannot be determined", logo depois do `enviar` | Tabela Direct Lake adicionada pelo TMDL ainda não enquadrada | Atualizar o modelo (**`sm_aurora` → ⋯ → Atualizar agora** ou `POST .../datasets/<MODELO_ID>/refreshes`) |

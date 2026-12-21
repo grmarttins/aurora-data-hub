@@ -75,3 +75,11 @@ relationship cc8f96cc-e813-4041-b898-0d19ee388b30
 relationship 9f8e3e67-06a4-44b6-af86-1e612b4836f6
 	fromColumn: confirmacoes.recebimento_id
 	toColumn: fato_recebimentos.recebimento_id
+
+relationship 88c62701-db99-4654-a398-6c7808bf1c01
+	fromColumn: insights.competencia_key
+	toColumn: dim_data.data_key
+
+relationship 1145d738-a04e-4652-828c-603d20f729c1
+	fromColumn: insights.setor
+	toColumn: dim_setor.setor

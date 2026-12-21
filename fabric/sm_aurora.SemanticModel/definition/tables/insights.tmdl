@@ -1,0 +1,118 @@
+/// Insights para o gestor de cada setor (gold.sp_gerar_insights): um indicador por linha, por setor e competência, com situação alerta/ok e o texto pronto.
+table insights
+	lineageTag: 094cf968-02d9-41da-9cfb-a46502be328f
+	sourceLineageTag: [gold].[insights]
+
+	column setor
+		dataType: string
+		isHidden
+		lineageTag: 12f71745-68cf-4491-967f-6feaf5e7fc21
+		sourceLineageTag: setor
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: string
+		lineageTag: 3e3b754f-06b4-4a95-aeab-9a3913dbd760
+		sourceLineageTag: competencia
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db7ae4e8-62f9-48d8-8539-a9b4001bf794
+		sourceLineageTag: competencia_key
+		summarizeBy: none
+		sourceColumn: competencia_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 8957c3f5-72a9-4d62-b685-e9623b392e07
+		sourceLineageTag: ordem
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column indicador
+		dataType: string
+		lineageTag: d139cf23-e1c0-407d-9287-e7ff386ab688
+		sourceLineageTag: indicador
+		summarizeBy: none
+		sourceColumn: indicador
+
+		annotation SummarizationSetBy = Automatic
+
+	column situacao
+		dataType: string
+		lineageTag: 8141f54f-e972-401f-bfed-e83fc459068d
+		sourceLineageTag: situacao
+		summarizeBy: none
+		sourceColumn: situacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b1562419-d87a-4913-8fd5-5192a31f8336
+		sourceLineageTag: valor
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = Automatic
+
+	column referencia
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f77e5f5a-fb46-4c71-9129-e764da2723a8
+		sourceLineageTag: referencia
+		summarizeBy: none
+		sourceColumn: referencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column variacao
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 01e49615-b856-49c1-842a-c516354e74cb
+		sourceLineageTag: variacao
+		summarizeBy: none
+		sourceColumn: variacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column texto
+		dataType: string
+		lineageTag: 42c10d2d-5a77-4d8a-82b2-193deca83c8e
+		sourceLineageTag: texto
+		summarizeBy: none
+		sourceColumn: texto
+
+		annotation SummarizationSetBy = Automatic
+
+	column gerado_em
+		dataType: dateTime
+		formatString: dd/mm/yyyy hh:nn
+		lineageTag: 36749ce0-135b-41b9-a491-bc643b378b4f
+		sourceLineageTag: gerado_em
+		summarizeBy: none
+		sourceColumn: gerado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	partition insights = entity
+		mode: directLake
+		source
+			entityName: insights
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_aurora'
