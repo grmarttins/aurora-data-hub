@@ -1,0 +1,205 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    }
+  },
+  "triggers": {
+    "Pedido_de_envio_criado": {
+      "type": "ApiConnection",
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 1
+      },
+      "splitOn": "@triggerBody()",
+      "metadata": {
+        "JTJmZW50cmFkYS1lbWFpbCUyZl9zYWlkYQ==": "/entrada-email/_saida"
+      },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/triggers/batch/onupdatedfile",
+        "queries": {
+          "folderId": "JTJmZW50cmFkYS1lbWFpbCUyZl9zYWlkYQ==",
+          "maxFileCount": 10,
+          "checkBothCreatedAndModifiedDateTime": false
+        }
+      }
+    }
+  },
+  "actions": {
+    "Ler_pedido": {
+      "type": "ApiConnection",
+      "runAfter": {},
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files/@{encodeURIComponent(encodeURIComponent(triggerBody()?['Id']))}/content",
+        "queries": {
+          "inferContentType": false
+        }
+      }
+    },
+    "pedido": {
+      "type": "Compose",
+      "runAfter": {
+        "Ler_pedido": [
+          "Succeeded"
+        ]
+      },
+      "inputs": "@json(base64ToString(body('Ler_pedido')?['$content']))"
+    },
+    "texto_html": {
+      "type": "Compose",
+      "runAfter": {
+        "pedido": [
+          "Succeeded"
+        ]
+      },
+      "inputs": "@concat('<div style=\"font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.55\">', replace(replace(outputs('pedido')?['mensagem'], '<', '&lt;'), decodeUriComponent('%0A'), '<br>'), '<p style=\"color:#71717a;font-size:12px\">Enviada pela gerência pelo painel Aurora Data Hub</p></div>')"
+    },
+    "Tem_message_id": {
+      "type": "If",
+      "runAfter": {
+        "texto_html": [
+          "Succeeded"
+        ]
+      },
+      "expression": {
+        "and": [
+          {
+            "not": {
+              "equals": [
+                "@coalesce(outputs('pedido')?['message_id'], '')",
+                ""
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "Responder_email": {
+          "type": "ApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connection": {
+                "name": "@parameters('$connections')['outlook']['connectionId']"
+              }
+            },
+            "method": "post",
+            "path": "/v3/Mail/ReplyTo/@{encodeURIComponent(outputs('pedido')?['message_id'])}",
+            "body": {
+              "Body": "@{outputs('texto_html')}",
+              "ReplyAll": false,
+              "Importance": "Normal"
+            }
+          }
+        }
+      },
+      "else": {
+        "actions": {
+          "Enviar_email": {
+            "type": "ApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "connection": {
+                  "name": "@parameters('$connections')['outlook']['connectionId']"
+                }
+              },
+              "method": "post",
+              "path": "/v2/Mail",
+              "body": {
+                "To": "@{outputs('pedido')?['destinatario']}",
+                "Subject": "RE: @{outputs('pedido')?['assunto']}",
+                "Body": "@{outputs('texto_html')}",
+                "Importance": "Normal"
+              }
+            }
+          }
+        }
+      }
+    },
+    "registro_mensagem": {
+      "type": "Compose",
+      "runAfter": {
+        "Tem_message_id": [
+          "Succeeded",
+          "Failed"
+        ]
+      },
+      "inputs": {
+        "enviado_em": "@{utcNow()}",
+        "tipo": "@{coalesce(outputs('pedido')?['tipo'], 'confirmacao_gerencia')}",
+        "canal": "email",
+        "destinatario": "@{outputs('pedido')?['destinatario']}",
+        "assunto": "RE: @{outputs('pedido')?['assunto']}",
+        "setor": "@{outputs('pedido')?['setor']}",
+        "texto": "@{outputs('texto_html')}",
+        "status": "@{if(equals(actions('Tem_message_id')?['status'], 'Succeeded'), 'enviado', 'falhou')}",
+        "origem": "Logic App la-aurora-envio",
+        "execucao": "@{workflow()?['run']?['name']}",
+        "recebimento_id": "@{outputs('pedido')?['recebimento_id']}",
+        "pedido_id": "@{outputs('pedido')?['pedido_id']}",
+        "confirmado_por": "@{outputs('pedido')?['confirmado_por']}",
+        "confirmado_em": "@{outputs('pedido')?['confirmado_em']}"
+      }
+    },
+    "Gravar_log_mensagem": {
+      "type": "ApiConnection",
+      "runAfter": {
+        "registro_mensagem": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+          }
+        },
+        "method": "post",
+        "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
+        "queries": {
+          "folderPath": "/entrada-email/_log/mensagens",
+          "name": "@{formatDateTime(utcNow(), 'yyyyMMddHHmmss')}_@{guid()}.json",
+          "queryParametersSingleEncoded": true
+        },
+        "headers": {
+          "ReadFileMetadataFromServer": true
+        },
+        "body": "@{string(outputs('registro_mensagem'))}"
+      }
+    },
+    "Apagar_pedido": {
+      "type": "ApiConnection",
+      "runAfter": {
+        "Gravar_log_mensagem": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+          }
+        },
+        "method": "delete",
+        "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files/@{encodeURIComponent(encodeURIComponent(triggerBody()?['Id']))}"
+      }
+    }
+  },
+  "outputs": {}
+}

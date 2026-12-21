@@ -1,0 +1,240 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "actions": {
+    "For_each": {
+      "actions": {
+        "Condition": {
+          "actions": {
+            "Criar_blob_(V2)": {
+              "inputs": {
+                "body": "@base64ToBinary(item()?['ContentBytes'])",
+                "headers": {
+                  "ReadFileMetadataFromServer": true
+                },
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
+                "queries": {
+                  "folderPath": "/entrada-email/@{outputs('setor')}",
+                  "name": "@item()?['Name']",
+                  "queryParametersSingleEncoded": true
+                }
+              },
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              },
+              "type": "ApiConnection"
+            },
+            "Adicionar_anexo_ok": {
+              "type": "AppendToArrayVariable",
+              "runAfter": {
+                "Criar_blob_(V2)": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "name": "anexos_ok",
+                "value": "@items('For_each')?['Name']"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Adicionar_anexo_invalido": {
+                "type": "AppendToArrayVariable",
+                "runAfter": {},
+                "inputs": {
+                  "name": "anexos_invalidos",
+                  "value": "@items('For_each')?['Name']"
+                }
+              }
+            }
+          },
+          "expression": {
+            "and": [
+              {
+                "endsWith": [
+                  "@toLower(items('For_each')?['Name'])",
+                  ".xlsx"
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        }
+      },
+      "foreach": "@triggerBody()?['attachments']",
+      "runAfter": {
+        "Inicializar_anexos_invalidos": [
+          "Succeeded"
+        ]
+      },
+      "type": "Foreach",
+      "runtimeConfiguration": {
+        "concurrency": {
+          "repetitions": 1
+        }
+      }
+    },
+    "setor": {
+      "inputs": "@toLower(replace(split(split(triggerBody()?['subject'], '][')[1], ']')[0], 'í', 'i'))",
+      "runAfter": {},
+      "type": "Compose"
+    },
+    "Inicializar_anexos_ok": {
+      "type": "InitializeVariable",
+      "runAfter": {
+        "setor": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "variables": [
+          {
+            "name": "anexos_ok",
+            "type": "array",
+            "value": []
+          }
+        ]
+      }
+    },
+    "Inicializar_anexos_invalidos": {
+      "type": "InitializeVariable",
+      "runAfter": {
+        "Inicializar_anexos_ok": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "variables": [
+          {
+            "name": "anexos_invalidos",
+            "type": "array",
+            "value": []
+          }
+        ]
+      }
+    },
+    "status_recebimento": {
+      "type": "Compose",
+      "runAfter": {
+        "For_each": [
+          "Succeeded"
+        ]
+      },
+      "inputs": "@if(equals(length(variables('anexos_ok')), 0), 'invalido', if(equals(length(variables('anexos_invalidos')), 0), 'recebido', 'parcial'))"
+    },
+    "registro_recebimento": {
+      "type": "Compose",
+      "runAfter": {
+        "status_recebimento": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "recebido_em": "@{triggerBody()?['dateTimeReceived']}",
+        "processado_em": "@{utcNow()}",
+        "remetente": "@{triggerBody()?['from']}",
+        "assunto": "@{triggerBody()?['subject']}",
+        "message_id": "@{triggerBody()?['id']}",
+        "setor": "@{outputs('setor')}",
+        "anexos_validos": "@variables('anexos_ok')",
+        "anexos_invalidos": "@variables('anexos_invalidos')",
+        "status": "@{outputs('status_recebimento')}",
+        "execucao": "@{workflow()?['run']?['name']}",
+        "confirmacao": "pendente"
+      }
+    },
+    "Gravar_log_recebimento": {
+      "type": "ApiConnection",
+      "runAfter": {
+        "registro_recebimento": [
+          "Succeeded"
+        ]
+      },
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob-1']['connectionId']"
+          }
+        },
+        "method": "post",
+        "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent('AccountNameFromSettings'))}/files",
+        "queries": {
+          "folderPath": "/entrada-email/_log/recebimentos",
+          "name": "@{formatDateTime(utcNow(), 'yyyyMMddHHmmss')}_@{guid()}.json",
+          "queryParametersSingleEncoded": true
+        },
+        "headers": {
+          "ReadFileMetadataFromServer": true
+        },
+        "body": "@{string(outputs('registro_recebimento'))}"
+      },
+      "runtimeConfiguration": {
+        "contentTransfer": {
+          "transferMode": "Chunked"
+        }
+      }
+    }
+  },
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "notes": {}
+  },
+  "outputs": {},
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    }
+  },
+  "triggers": {
+    "When_a_new_email_arrives_(V2)": {
+      "inputs": {
+        "fetch": {
+          "method": "get",
+          "pathTemplate": {
+            "template": "/v2/Mail/OnNewEmail"
+          },
+          "queries": {
+            "fetchOnlyWithAttachment": true,
+            "folderPath": "<ID_DA_PASTA_aurora>",
+            "importance": "Any",
+            "includeAttachments": true,
+            "subjectFilter": "[Aurora]"
+          }
+        },
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['outlook']['connectionId']"
+          }
+        },
+        "subscribe": {
+          "body": {
+            "NotificationUrl": "@listCallbackUrl()"
+          },
+          "method": "post",
+          "pathTemplate": {
+            "template": "/MailSubscriptionPoke/$subscriptions"
+          },
+          "queries": {
+            "fetchOnlyWithAttachment": true,
+            "folderPath": "<ID_DA_PASTA_aurora>",
+            "importance": "Any"
+          }
+        }
+      },
+      "metadata": {
+        "<ID_DA_PASTA_aurora>": "aurora"
+      },
+      "splitOn": "@triggerBody()?['value']",
+      "type": "ApiConnectionNotification"
+    }
+  }
+}

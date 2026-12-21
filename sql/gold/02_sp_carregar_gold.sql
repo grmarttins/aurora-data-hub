@@ -201,4 +201,10 @@ BEGIN
         m.conversoes
     FROM lh_aurora.silver.marketing AS m
     LEFT JOIN gold.dim_campanha AS c ON c.campanha_id = m.campanha_id;
+
+    ------------------------------------------------------------------ registros do Logic App (04_sp_carregar_registros.sql)
+    -- Só roda quando a Bronze já tem os dois registros (criados após o primeiro e-mail processado).
+    IF (SELECT COUNT(*) FROM lh_aurora.INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = 'bronze' AND TABLE_NAME IN ('log_emails', 'log_mensagens')) = 2
+        EXEC gold.sp_carregar_registros;
 END;
