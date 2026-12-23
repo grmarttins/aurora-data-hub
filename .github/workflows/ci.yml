@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Baixar o código
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Listar arquivos
         run: ls -la
@@ -42,5 +44,20 @@ jobs:
         run: |
           python scripts/relatorio_html.py
           find fabric -name '*.json' -print0 | xargs -0 -n1 python -m json.tool > /dev/null
+
+      - name: Procurar segredos (gitleaks)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bloquear arquivos proibidos
+        run: |
+          proibidos=$(git ls-files | grep -E '(^|/)(\.env|client_secret.*\.json|token.*\.json|credentials.*\.json|local\.settings\.json)$' || true)
+          if [ -n "$proibidos" ]; then
+            echo "Arquivos que não podem ir para o GitHub:"
+            echo "$proibidos"
+            exit 1
+          fi
+
 
 
