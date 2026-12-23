@@ -23,3 +23,6 @@ jobs:
 
       - name: Conferir versão
         run: python --version
+
+      - name: Compliar python
+        run: python -m compileall -q fabric/udf_aurora.UserDataFunction scripts
