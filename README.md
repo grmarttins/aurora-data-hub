@@ -75,22 +75,17 @@ Período: jan a nov/2026, um arquivo por setor por mês (55 arquivos), mais 3 ar
 │   ├── gerar_dados.py         # gerador de dados sintéticos
 │   ├── enviar_emails.py       # envio simulado pelos setores
 │   ├── fabric_modelo.py       # baixa/envia o modelo (TMDL), o relatório (PBIR) e a função (UDF) pela API REST do Fabric
-│   ├── relatorio_html.py      # gera o layout do relatório: medidas DAX com HTML/SVG animado (tabela _Html), visuais e botões
-│   └── diagrama_arquitetura.py # gera docs/arquitetura.drawio
+│   └── relatorio_html.py      # gera o layout do relatório: medidas DAX com HTML/SVG animado (tabela _Html), visuais e botões
 ├── notebooks/
 │   ├── 01_bronze_ingestao.ipynb     # xlsx -> tabelas Delta bronze.* (Fabric)
 │   └── 02_silver_transformacao.ipynb # limpeza, tipagem e deduplicação -> silver.*
 ├── logicapp/                  # definições dos Logic Apps la-aurora e la-aurora-envio
 ├── sql/gold/                  # star schema, registros, confirmações e insights no Warehouse (T-SQL)
-├── docs/                      # diagramas e documentação
-│   ├── ingestao-email.md      # passo a passo da ingestão automática
-│   ├── modelo-semantico.md    # relacionamentos e medidas DAX (Direct Lake)
-│   └── app-e-data-agent.md    # app do Power BI (passo a passo)
+├── docs/                      # diagrama de arquitetura (draw.io e PNG) e logo
 ├── fabric/                    # definições dos itens do workspace (sincronizadas pela API REST)
 │   ├── sm_aurora.SemanticModel/   # modelo semântico em TMDL (17 tabelas, 21 relacionamentos, medidas)
 │   ├── rel_aurora.Report/         # relatório Power BI (PBIR), ligado ao sm_aurora pelo ID
 │   └── udf_aurora.UserDataFunction/ # função Python dos botões do painel
-├── tutorial.md                # passo a passo para recriar o ambiente do zero (Azure + Fabric)
 └── README.md
 ```
 
@@ -130,12 +125,12 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Simular o envio por e-mail (`scripts/enviar_emails.py`)
 - [x] Criar workspace e Lakehouse no Fabric (capacidade F2, Azure for Students)
 - [x] Camada Bronze: notebook de carga incremental (`notebooks/01_bronze_ingestao.ipynb`)
-- [x] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake (`docs/ingestao-email.md`)
+- [x] Ingestão automática: Outlook → Logic Apps → Data Lake Gen2 → atalho OneLake
 - [x] Camada Silver: limpeza e padronização (`notebooks/02_silver_transformacao.ipynb`)
 - [x] Camada Gold: star schema no Warehouse (`sql/gold/`)
 - [x] Data Pipeline: Bronze → Silver → Gold, agendado diariamente (`pl_aurora_diario`)
 - [x] Versionamento: modelo e relatório em `/fabric`, sincronizados pela API REST do Fabric (`scripts/fabric_modelo.py`); o Git integration com GitHub está desativado no tenant
-- [x] Modelo semântico `sm_aurora` (Direct Lake): relacionamentos, medidas DAX e ajustes (`docs/modelo-semantico.md`)
+- [x] Modelo semântico `sm_aurora` (Direct Lake): relacionamentos, medidas DAX e ajustes
 - [x] Relatório Power BI `rel_aurora` (8 páginas, `fabric/rel_aurora.Report`)
 - [x] Visual de app desktop: barra lateral, KPIs, gráficos e tabelas em HTML/SVG animado (visual HTML Content, `scripts/relatorio_html.py`)
 - [x] Fabric App `Aurora Data Hub` publicado (audiência Gerência)

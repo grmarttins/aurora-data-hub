@@ -24,3 +24,11 @@ venv/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Só no PC local (não vão para o GitHub)
+CLAUDE.md
+tutorial.md
+scripts/diagrama_arquitetura.py
+scripts/assets/
+docs/*.md
+docs/prototipos/
