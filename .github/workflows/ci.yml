@@ -32,3 +32,15 @@ jobs:
           for f in $(git ls-files '*.json'); do
             python -m json.tool "$f" > /dev/null || { echo "JSON inválido: $f"; exit 1; }
           done
+      
+      - name: Testar o gerador do relatório
+        run: |
+          python scripts/relatorio_html.py
+          find fabric -name '*.json' -print0 | xargs -0 -n1 python -m json.tool > /dev/null
+
+      - name: Testar o gerador do relatório
+        run: |
+          python scripts/relatorio_html.py
+          find fabric -name '*.json' -print0 | xargs -0 -n1 python -m json.tool > /dev/null
+
+
