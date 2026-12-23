@@ -26,3 +26,9 @@ jobs:
 
       - name: Compliar python
         run: python -m compileall -q fabric/udf_aurora.UserDataFunction scripts
+      
+      - name: Validar os JSON
+        run: |
+          for f in $(git ls-files '*.json'); do
+            python -m json.tool "$f" > /dev/null || { echo "JSON inválido: $f"; exit 1; }
+          done
