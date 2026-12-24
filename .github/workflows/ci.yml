@@ -23,10 +23,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Conferir versão
+      - name: Conferir a versão
         run: python --version
 
-      - name: Compliar python
+      - name: Compliar o python
         run: python -m compileall -q fabric/udf_aurora.UserDataFunction scripts
       
       - name: Validar os JSON
@@ -35,11 +35,6 @@ jobs:
             python -m json.tool "$f" > /dev/null || { echo "JSON inválido: $f"; exit 1; }
           done
       
-      - name: Testar o gerador do relatório
-        run: |
-          python scripts/relatorio_html.py
-          find fabric -name '*.json' -print0 | xargs -0 -n1 python -m json.tool > /dev/null
-
       - name: Testar o gerador do relatório
         run: |
           python scripts/relatorio_html.py
