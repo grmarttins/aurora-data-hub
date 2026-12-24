@@ -18,7 +18,7 @@ jobs:
       - name: Listar arquivos
         run: ls -la
 
-      - name: Instalar Python
+      - name: Instalar o Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -26,7 +26,7 @@ jobs:
       - name: Conferir a versão
         run: python --version
 
-      - name: Compliar o python
+      - name: Compliar o Python
         run: python -m compileall -q fabric/udf_aurora.UserDataFunction scripts
       
       - name: Validar os JSON
@@ -40,7 +40,7 @@ jobs:
           python scripts/relatorio_html.py
           find fabric -name '*.json' -print0 | xargs -0 -n1 python -m json.tool > /dev/null
 
-      - name: Procurar segredos (gitleaks)
+      - name: Procurar secrets (gitleaks)
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
