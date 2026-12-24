@@ -29,6 +29,8 @@ Thumbs.db
 CLAUDE.md
 tutorial.md
 scripts/diagrama_arquitetura.py
+scripts/diagrama_visao_geral.py
+scripts/diagrama_cicd.py
 scripts/assets/
 docs/*.md
 docs/prototipos/
