@@ -136,8 +136,8 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Fabric App `Aurora Data Hub` publicado (audiência Gerência)
 - [x] Registro dos e-mails e resposta ao setor só após a confirmação da gerência (página Recebimentos + `udf_aurora` + `la-aurora-envio`)
 - [x] Insights por setor com envio ao gestor pelo botão (página Insights)
-- [ ] CI/CD com GitHub Actions
-- [ ] Governança, segurança e monitoramento
+- [x] CI/CD com GitHub Actions
+- [x] Governança, segurança e monitoramento
 
 ## Decisões de projeto
 
