@@ -15,13 +15,13 @@ O gerente recebe, todo mês, planilhas de Vendas, Financeiro, RH, Logística e M
 
 ## Arquitetura
 
-![Arquitetura](docs/arquitetura.png)
+![Arquitetura](docs/arquitetura-visao-geral.png)
 
-> Diagrama editável: `docs/arquitetura.drawio` (abre no [draw.io](https://app.diagrams.net)), com os ícones oficiais do Microsoft Fabric e do Azure.
+> Diagramas editáveis em `docs/*.drawio` (abrem no [draw.io](https://app.diagrams.net)), com os ícones oficiais do Microsoft Fabric e do Azure.
 
 | # | Etapa | Tecnologia |
 |---|---|---|
-| — | Setores (remetentes) | Planilhas `.xlsx` enviadas por e-mail (Gmail) para o Outlook do gerente |
+| — | Setores (remetentes) | Planilhas `.xlsx` enviadas por e-mail para o Outlook do gerente (Gmail neste projeto; pode ser Outlook ou outro e-mail) |
 | 1 | Captura e resposta | Azure Logic Apps (`la-aurora` e `la-aurora-envio`), Data Lake Gen2 |
 | 2 | Dados (medalhão) | Microsoft Fabric: atalho OneLake, Lakehouse, notebooks PySpark, Data Pipeline, Warehouse (T-SQL) |
 | 3 | Consumo e ação | Modelo semântico (Direct Lake), relatório Power BI, User Data Function (botões), Fabric App |
@@ -104,6 +104,10 @@ As planilhas são criadas em `data/raw/`.
 
 Uma conta Gmail faz o papel dos cinco setores, diferenciados pelo nome de exibição e pelo assunto, e envia para a caixa Outlook do gerente pela **Gmail API** (OAuth 2.0, escopo `gmail.send`). Em produção, cada setor usaria o próprio e-mail corporativo.
 
+> **Gmail foi uma escolha deste projeto, não um requisito.** O envio automático por uma conta Outlook.com nova foi bloqueado pelo antispam da Microsoft (veja as [Decisões de projeto](#decisões-de-projeto)), por isso o simulador usa Gmail e a configuração abaixo é do Google. Você pode usar o **Outlook** ou qualquer outro e-mail como remetente: a ingestão só depende de a mensagem chegar na caixa do gerente com a planilha `.xlsx` anexada e o assunto no formato `[Aurora][<Setor>] Relatório <AAAA-MM>` (ex.: `[Aurora][Vendas] Relatório 2026-01`). Nesse caso, pule a configuração do Google e envie os arquivos de `data/raw/<setor>/` pelo seu próprio e-mail.
+
+Configuração do Gmail (só se for usar o simulador):
+
 1. No [Google Cloud Console](https://console.cloud.google.com/):
    - crie um projeto e ative a **Gmail API**;
    - configure a tela de consentimento OAuth como **Externo**, em modo de teste, e adicione a conta remetente como usuário de teste;
@@ -117,6 +121,48 @@ python scripts/enviar_emails.py --setor vendas --mes 2026-01 --enviar
 ```
 
 Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_gmail.json`; `client_secret.json` e o token são ignorados pelo Git. Em modo de teste, o Google expira o login a cada 7 dias, e o script pede autorização de novo.
+
+## CI/CD
+
+![CI/CD com GitHub Actions](docs/cicd.png)
+
+- **CI** (`.github/workflows/ci.yml`): a cada push e pull request, o job `validar` compila o Python, valida os JSON, roda o gerador do relatório e procura segredos com o gitleaks. A `main` é protegida por ruleset: o merge só é liberado com o CI aprovado.
+- **CD** (`.github/workflows/cd-logicapps.yml`): a cada merge que muda `logicapp/`, o GitHub entra no Azure por OIDC (identidade gerenciada, sem senha guardada) e publica os dois Logic Apps. O deploy dos itens do Fabric segue pelo `scripts/fabric_modelo.py`, porque o tenant da faculdade não permite registrar aplicativos.
+
+### O que cada um cobre
+
+O CI e o CD só enxergam o que está no repositório. Mudanças feitas direto no Fabric (navegador) entram no GitHub quando são baixadas com `scripts/fabric_modelo.py baixar` (relatório e modelo) ou exportadas (notebooks).
+
+| Arquivo alterado | CI | CD |
+|---|---|---|
+| Relatório (`fabric/rel_aurora.Report/`) | valida os JSON e roda o gerador do relatório | não publica no Fabric |
+| Modelo semântico (`fabric/sm_aurora.SemanticModel/`) | valida os `.json` (os `.tmdl` não são checados) | não publica no Fabric |
+| Função dos botões (`fabric/udf_aurora.UserDataFunction/`) | compila o Python e valida o `definition.json` | não publica no Fabric |
+| Notebooks (`notebooks/*.ipynb`) | ainda sem checagem | não publica no Fabric |
+| Logic Apps (`logicapp/*.json`) | valida os JSON | publica no Azure |
+
+### Benefícios
+
+**CI**
+
+| Benefício | Exemplo no projeto |
+|---|---|
+| Pegar erro antes de chegar ao Fabric | Um `SyntaxError` no `function_app.py` já derrubou os botões do painel, porque a publicação no Fabric não valida o Python. Hoje o CI barra isso no pull request. |
+| Proteger os arquivos gerados | O relatório tem 170 JSON; uma vírgula errada e o Fabric recusa a importação. O CI valida todos a cada mudança. |
+| Garantir que o gerador funciona | O `relatorio_html.py` tem cerca de 1.100 linhas. Se uma alteração quebrar o script, o erro aparece no pull request, e não na hora de regenerar o painel. |
+| Evitar vazamento de segredos | O projeto lida com chave do Storage, token do Gmail e `client_secret.json`. O gitleaks e o bloqueio de arquivos proibidos impedem que eles cheguem ao repositório público. |
+| Histórico confiável | Com o ruleset, nada entra na `main` sem passar pelo CI, e cada mudança tem um pull request mostrando o que mudou. |
+
+**CD**
+
+| Benefício | Por que importa |
+|---|---|
+| Repositório como fonte da verdade dos Logic Apps | Ninguém edita no portal do Azure: mudou o JSON no Git e fez o merge, o Azure fica igual ao repositório. |
+| Deploy sem senha | O login por OIDC não guarda segredo de longa duração no GitHub; se o repositório vazar, não há chave do Azure para roubar. |
+| Menor privilégio | A identidade só mexe nos Logic Apps do grupo de recursos; não consegue apagar o storage nem a capacidade. |
+| Configuração separada do código | O ID da pasta do Outlook fica num secret e é injetado na hora do deploy; o código público não expõe dados da conta. |
+
+**Limite atual:** o relatório, o modelo e os notebooks dependem de baixar e publicar manualmente (`scripts/fabric_modelo.py`), porque o tenant não permite entidade de serviço para o Fabric, e os notebooks ainda não são checados no CI (item no roadmap).
 
 ## Roadmap
 
@@ -136,7 +182,8 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 - [x] Fabric App `Aurora Data Hub` publicado (audiência Gerência)
 - [x] Registro dos e-mails e resposta ao setor só após a confirmação da gerência (página Recebimentos + `udf_aurora` + `la-aurora-envio`)
 - [x] Insights por setor com envio ao gestor pelo botão (página Insights)
-- [x] CI/CD com GitHub Actions
+- [x] CI/CD com GitHub Actions (CI com ruleset na `main`; CD dos Logic Apps por OIDC)
+- [ ] Validar os notebooks no CI
 - [x] Governança, segurança e monitoramento
 
 ## Decisões de projeto
