@@ -126,7 +126,7 @@ Sem `--setor`, são enviados os cinco arquivos do mês. O login fica em `token_g
 
 ![CI/CD com GitHub Actions](docs/cicd.png)
 
-- **CI** (`.github/workflows/ci.yml`): a cada push e pull request, o job `validar` compila o Python, valida os JSON, roda o gerador do relatório e procura segredos com o gitleaks. A `main` é protegida por ruleset: o merge só é liberado com o CI aprovado.
+- **CI** (`.github/workflows/ci.yml`): a cada push e pull request, o job `validar` compila o Python, valida os JSON, roda o gerador do relatório, checa os notebooks com o Ruff e procura segredos com o gitleaks. A `main` é protegida por ruleset: o merge só é liberado com o CI aprovado.
 - **CD** (`.github/workflows/cd-logicapps.yml`): a cada merge que muda `logicapp/`, o GitHub entra no Azure por OIDC (identidade gerenciada, sem senha guardada) e publica os dois Logic Apps. O deploy dos itens do Fabric segue pelo `scripts/fabric_modelo.py`, porque o tenant da faculdade não permite registrar aplicativos.
 
 ### O que cada um cobre
@@ -138,7 +138,7 @@ O CI e o CD só enxergam o que está no repositório. Mudanças feitas direto no
 | Relatório (`fabric/rel_aurora.Report/`) | valida os JSON e roda o gerador do relatório | não publica no Fabric |
 | Modelo semântico (`fabric/sm_aurora.SemanticModel/`) | valida os `.json` (os `.tmdl` não são checados) | não publica no Fabric |
 | Função dos botões (`fabric/udf_aurora.UserDataFunction/`) | compila o Python e valida o `definition.json` | não publica no Fabric |
-| Notebooks (`notebooks/*.ipynb`) | ainda sem checagem | não publica no Fabric |
+| Notebooks (`notebooks/*.ipynb`) | checa sintaxe e nomes não definidos (Ruff) e barra notebook salvo com saídas | não publica no Fabric |
 | Logic Apps (`logicapp/*.json`) | valida os JSON | publica no Azure |
 
 ### Benefícios
@@ -151,6 +151,7 @@ O CI e o CD só enxergam o que está no repositório. Mudanças feitas direto no
 | Proteger os arquivos gerados | O relatório tem 170 JSON; uma vírgula errada e o Fabric recusa a importação. O CI valida todos a cada mudança. |
 | Garantir que o gerador funciona | O `relatorio_html.py` tem cerca de 1.100 linhas. Se uma alteração quebrar o script, o erro aparece no pull request, e não na hora de regenerar o painel. |
 | Evitar vazamento de segredos | O projeto lida com chave do Storage, token do Gmail e `client_secret.json`. O gitleaks e o bloqueio de arquivos proibidos impedem que eles cheguem ao repositório público. |
+| Pegar erro nos notebooks antes do pipeline | Um nome digitado errado (`ORIGEN` em vez de `ORIGEM`) só apareceria quando o `pl_aurora_diario` rodasse de madrugada. O Ruff acusa no pull request, e o CI também barra notebook salvo com saídas, que podem conter dados das planilhas. |
 | Histórico confiável | Com o ruleset, nada entra na `main` sem passar pelo CI, e cada mudança tem um pull request mostrando o que mudou. |
 
 **CD**
@@ -162,7 +163,7 @@ O CI e o CD só enxergam o que está no repositório. Mudanças feitas direto no
 | Menor privilégio | A identidade só mexe nos Logic Apps do grupo de recursos; não consegue apagar o storage nem a capacidade. |
 | Configuração separada do código | O ID da pasta do Outlook fica num secret e é injetado na hora do deploy; o código público não expõe dados da conta. |
 
-**Limite atual:** o relatório, o modelo e os notebooks dependem de baixar e publicar manualmente (`scripts/fabric_modelo.py`), porque o tenant não permite entidade de serviço para o Fabric, e os notebooks ainda não são checados no CI (item no roadmap).
+**Limite atual:** o relatório, o modelo e os notebooks dependem de baixar e publicar manualmente (`scripts/fabric_modelo.py`), porque o tenant não permite entidade de serviço para o Fabric. O CI checa o código dos notebooks, mas não os executa: erros que dependem dos dados (coluna que não existe, tabela vazia) só aparecem no Fabric.
 
 ## Roadmap
 
@@ -183,7 +184,7 @@ O CI e o CD só enxergam o que está no repositório. Mudanças feitas direto no
 - [x] Registro dos e-mails e resposta ao setor só após a confirmação da gerência (página Recebimentos + `udf_aurora` + `la-aurora-envio`)
 - [x] Insights por setor com envio ao gestor pelo botão (página Insights)
 - [x] CI/CD com GitHub Actions (CI com ruleset na `main`; CD dos Logic Apps por OIDC)
-- [ ] Validar os notebooks no CI
+- [x] Validar os notebooks no CI (Ruff + bloqueio de saídas salvas)
 - [x] Governança, segurança e monitoramento
 
 ## Decisões de projeto
