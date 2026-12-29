@@ -54,5 +54,14 @@ jobs:
             exit 1
           fi
 
+      - name: Validar os notebooks
+        run: |
+          pip install ruff
+          ruff check notebooks --select E9,F63,F7,F82 --config "builtins=['spark','notebookutils','display']"
+
+      - name: Notebooks sem saídas salvas
+        run: |
+          python -c "import json,sys; bad=[f for f in sys.argv[1:] if any(c.get('outputs') for c in json.load(open(f,encoding='utf-8'))['cells'])]; print('Notebook com saídas salvas:', *bad) if bad else None; sys.exit(1 if bad else 0)" $(git ls-files '*.ipynb')
+
 
 
